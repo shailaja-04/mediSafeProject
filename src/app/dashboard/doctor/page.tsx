@@ -8,7 +8,7 @@ export default function DoctorDashboardPage() {
   return (
     <div className="container mx-auto py-10">
       <div className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight">Patient Records</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Doctor Dashboard</h1>
         <p className="text-muted-foreground">
           View and manage your patients' health information.
         </p>
