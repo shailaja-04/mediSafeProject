@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from 'next/navigation';
 import { patients, users } from "@/lib/mock-data";
 import { PatientOverview } from "@/components/dashboard/patient-overview";
 import { HealthVitals } from "@/components/dashboard/health-vitals";
@@ -14,13 +15,11 @@ import { MedicationPrescriber } from "@/components/dashboard/medication-prescrib
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { useAuth } from "@/hooks/use-auth";
 
-export default function DoctorPatientDetailPage({
-  params,
-}: {
-  params: { patientId: string };
-}) {
+export default function DoctorPatientDetailPage() {
+  const params = useParams();
+  const patientId = Array.isArray(params.patientId) ? params.patientId[0] : params.patientId;
   const { user } = useAuth();
-  const patient = patients.find((p) => p.id === params.patientId);
+  const patient = patients.find((p) => p.id === patientId);
 
   if (!patient) {
     return (
