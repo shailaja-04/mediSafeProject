@@ -1,10 +1,10 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
-import { patients, notifications } from "@/lib/mock-data";
+import { patients } from "@/lib/mock-data";
 import { PatientOverview } from "@/components/dashboard/patient-overview";
 import { HealthVitals } from "@/components/dashboard/health-vitals";
-import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
 import { ProblemReporter } from "@/components/dashboard/problem-reporter";
 import { Prescriptions } from "@/components/dashboard/prescriptions";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
@@ -33,12 +33,15 @@ export default function CaretakerDashboardPage() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
-        <div className="md:col-span-1 space-y-8">
+      <div className="mt-8 grid gap-8 lg:grid-cols-3">
+        {/* Left Column: Patient Details & Prescriptions */}
+        <div className="space-y-8 lg:col-span-1">
           <PatientOverview patient={patient} />
           <Prescriptions prescriptions={patient.prescriptions} />
         </div>
-        <div className="space-y-8 md:col-span-2">
+
+        {/* Right Column: Vitals, Chat, and Reporting */}
+        <div className="space-y-8 lg:col-span-2">
           <HealthVitals vitalsHistory={patient.vitalsHistory} />
           <ChatPanel 
             patientId={patient.id} 
