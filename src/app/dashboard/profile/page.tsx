@@ -6,7 +6,7 @@ import { users, patients } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2, BookHeart } from "lucide-react";
+import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2, BookHeart, Pill } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -55,7 +55,12 @@ export default function ProfilePage() {
         const keys = name.split('.');
         if (keys.length > 1) {
             let current: any = newFormData;
-            for (let i = 0; i < keys.length - 1; i++) {
+            if (!current[keys[0]]) {
+              current[keys[0]] = {}; // Initialize details object if it doesn't exist
+            }
+            current = current[keys[0]];
+
+            for (let i = 1; i < keys.length - 1; i++) {
                 if (!current[keys[i]]) {
                   current[keys[i]] = {};
                 }
@@ -201,7 +206,11 @@ export default function ProfilePage() {
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Assignment</h3>
-        {assignedPatient && <InfoItem icon={UserCog} label="Monitoring" value={assignedPatient.name} />}
+        {assignedPatient ? (
+          <InfoItem icon={UserCog} label="Monitoring" value={assignedPatient.name} />
+        ) : (
+          <InfoItem icon={UserCog} label="Assignment" value="Not currently assigned to a patient." />
+        )}
       </div>
     </>
   );
