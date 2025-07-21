@@ -61,18 +61,18 @@ export default function PatientDashboardPage() {
         </p>
       </div>
       <div className="mt-8 grid gap-8 md:grid-cols-3">
-         <div className="space-y-8 md:col-span-1">
-            <HealthVitals vitalsHistory={patient.vitalsHistory} />
-            <Prescriptions prescriptions={patient.prescriptions} />
-         </div>
          <div className="space-y-8 md:col-span-2">
+             <HealthVitals vitalsHistory={patient.vitalsHistory} />
              <ChatPanel 
               patientId={patient.id} 
               currentUser={user}
               conversation={patient.conversation}
             />
-            <DoctorList doctors={doctors} onMessage={handleMessageDoctor} />
             <ProblemReporter />
+         </div>
+         <div className="space-y-8 md:col-span-1">
+            <Prescriptions prescriptions={patient.prescriptions} />
+            <DoctorList doctors={doctors} onMessage={handleMessageDoctor} />
          </div>
       </div>
 
