@@ -71,6 +71,16 @@ export default function ProfilePage() {
         return newFormData;
     });
   };
+  
+  const handlePatientSelectChange = (name: keyof Patient) => (value: string) => {
+    setPatientFormData(prev => {
+        if (!prev) return null;
+        return {
+            ...prev,
+            [name]: value,
+        };
+    });
+  };
 
   const handleSelectChange = (name: string) => (value: string) => {
      setFormData(prev => {
@@ -154,6 +164,11 @@ export default function ProfilePage() {
   const doctorDetails = formData.details as DoctorDetails;
   const caretakerDetails = formData.details as CaretakerDetails;
 
+  const availableCaretakers = users.filter(
+    (u) =>
+      u.role === "caretaker" &&
+      !patients.some((p) => p.caretakerId === u.id && p.id !== patientFormData?.id)
+  );
 
   const renderDoctorDetails = () => (
     <>
@@ -207,7 +222,19 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Care Team</h3>
         {assignedDoctor && <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor.name} />}
-        {assignedCaretaker && <InfoItem icon={Heart} label="Assigned Caretaker" value={assignedCaretaker.name} />}
+        <InfoItem icon={Heart} label="Assigned Caretaker" value={assignedCaretaker?.name || 'Not Assigned'} isEditing={isEditing}>
+            <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a caretaker" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="">None</SelectItem>
+                    {availableCaretakers.map(ct => (
+                        <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </InfoItem>
       </div>
       {patientFormData && (
         <>
