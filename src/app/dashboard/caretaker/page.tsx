@@ -6,6 +6,7 @@ import { PatientOverview } from "@/components/dashboard/patient-overview";
 import { HealthVitals } from "@/components/dashboard/health-vitals";
 import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
 import { ProblemReporter } from "@/components/dashboard/problem-reporter";
+import { Prescriptions } from "@/components/dashboard/prescriptions";
 
 export default function CaretakerDashboardPage() {
   const { user } = useAuth();
@@ -32,8 +33,9 @@ export default function CaretakerDashboardPage() {
       </div>
 
       <div className="mt-8 grid gap-8 md:grid-cols-3">
-        <div className="md:col-span-1">
+        <div className="md:col-span-1 space-y-8">
           <PatientOverview patient={patient} />
+          <Prescriptions prescriptions={patient.prescriptions} />
         </div>
         <div className="space-y-8 md:col-span-2">
           <HealthVitals vitalsHistory={patient.vitalsHistory} />

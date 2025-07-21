@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, HeartHandshake } from 'lucide-react';
+import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
 
 export default function DoctorPatientDetailPage({
   params,
@@ -89,6 +90,8 @@ export default function DoctorPatientDetailPage({
               </ul>
             </CardContent>
           </Card>
+          
+          <MedicationPrescriber patientId={patient.id} />
 
           <MedicationSuggester 
             patientHealthRecords={healthRecordsString} 

@@ -1,6 +1,7 @@
 "use client";
 
 import { HealthVitals } from "@/components/dashboard/health-vitals";
+import { Prescriptions } from "@/components/dashboard/prescriptions";
 import { ProblemReporter } from "@/components/dashboard/problem-reporter";
 import { useAuth } from "@/hooks/use-auth";
 import { patients } from "@/lib/mock-data";
@@ -28,9 +29,14 @@ export default function PatientDashboardPage() {
           Here is your current health overview.
         </p>
       </div>
-      <div className="mt-8 space-y-8">
-        <HealthVitals vitalsHistory={patient.vitalsHistory} />
-        <ProblemReporter />
+      <div className="mt-8 grid gap-8 md:grid-cols-2">
+         <div className="space-y-8">
+            <HealthVitals vitalsHistory={patient.vitalsHistory} />
+            <ProblemReporter />
+         </div>
+         <div className="space-y-8">
+            <Prescriptions prescriptions={patient.prescriptions} />
+         </div>
       </div>
     </div>
   );

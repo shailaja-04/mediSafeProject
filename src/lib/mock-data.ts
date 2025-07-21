@@ -1,4 +1,4 @@
-import type { User, Patient, Notification, VitalHistory } from "./types";
+import type { User, Patient, Notification, VitalHistory, Prescription } from "./types";
 
 export const users: User[] = [
   {
@@ -148,6 +148,15 @@ export const patients: Patient[] = [
         status: "new",
       },
     ],
+    prescriptions: [
+      {
+        id: 'presc-1',
+        date: '1 day ago',
+        medication: 'Amoxicillin 500mg',
+        notes: 'Take one tablet every 8 hours for 7 days for cough.',
+        prescribedBy: 'Dr. Evelyn Reed'
+      }
+    ]
   },
   {
     id: "patient-2",
@@ -168,6 +177,7 @@ export const patients: Patient[] = [
     problemReports: [
         { id: 'pr-3', reportedBy: 'Sadie Adler', date: '5 hours ago', problem: 'Shortness of breath after a short walk.', status: 'new' },
     ],
+    prescriptions: [],
   },
 ];
 

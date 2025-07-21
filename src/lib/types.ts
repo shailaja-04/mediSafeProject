@@ -44,9 +44,16 @@ export interface VitalHistory {
   oxygenSaturation: VitalHistoryDataPoint[];
 }
 
+export interface Prescription {
+  id: string;
+  date: string;
+  medication: string;
+  notes: string;
+  prescribedBy: string;
+}
 
 export interface Patient {
-  id: string;
+  id:string;
   name: string;
   age: number;
   gender: "Male" | "Female" | "Other";
@@ -56,6 +63,7 @@ export interface Patient {
   medicalHistory: string[];
   currentMedications: string[];
   problemReports: ProblemReport[];
+  prescriptions: Prescription[];
   caretakerId?: string;
   doctorId: string;
 }
