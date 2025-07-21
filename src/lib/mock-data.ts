@@ -8,11 +8,11 @@ export const users: User[] = [
     password: "password123",
     role: "doctor",
     avatar: "/avatars/doctor-1.png",
+    gender: "Female",
     details: {
         education: "MD, Stanford University School of Medicine",
         hospital: "General Hospital",
         availability: "Mon-Fri, 9 AM - 5 PM",
-        gender: "Female"
     }
   },
   {
@@ -21,6 +21,7 @@ export const users: User[] = [
     email: "arthur.morgan@email.com",
     password: "password123",
     role: "patient",
+    gender: "Male",
     avatar: "/avatars/patient-1.png",
   },
   {
@@ -29,9 +30,22 @@ export const users: User[] = [
     email: "john.marston@email.com",
     password: "password123",
     role: "caretaker",
+    gender: "Male",
     avatar: "/avatars/caretaker-1.png",
+    details: {
+      relationship: "Friend",
+      phone: "555-0101"
+    }
   },
 ];
+
+// Helper function to generate waveform data
+const generateWaveform = (points: number, amplitude: number, frequency: number) => {
+  return Array.from({ length: points }, (_, i) => ({
+    time: `${(i * (1000 / points)).toFixed(0)}ms`,
+    value: Math.sin(i * frequency) * amplitude + amplitude * 1.1,
+  }));
+};
 
 const arthurMorganVitalsHistory: VitalHistory = {
   heartRate: [
@@ -64,6 +78,9 @@ const arthurMorganVitalsHistory: VitalHistory = {
     { time: '12 PM', value: 99 }, { time: '3 PM', value: 98 },
     { time: '6 PM', value: 98 },
   ],
+  ecg: generateWaveform(100, 1, 0.2), // 100 points, amplitude 1, freq 0.2
+  eeg: generateWaveform(100, 30, 0.5), // Different parameters for variety
+  ppg: generateWaveform(100, 5, 0.2),
 };
 
 const sadieAdlerVitalsHistory: VitalHistory = {
@@ -97,6 +114,9 @@ const sadieAdlerVitalsHistory: VitalHistory = {
     { time: '12 PM', value: 99 }, { time: '3 PM', value: 99 },
     { time: '6 PM', value: 99 },
   ],
+  ecg: generateWaveform(100, 1.2, 0.25),
+  eeg: generateWaveform(100, 25, 0.6),
+  ppg: generateWaveform(100, 6, 0.25),
 };
 
 const arthurMorganConversation: Message[] = [
@@ -134,6 +154,7 @@ export const patients: Patient[] = [
   {
     id: "patient-1",
     name: "Arthur Morgan",
+    email: "arthur.morgan@email.com",
     age: 68,
     gender: "Male",
     avatar: "https://placehold.co/100x100.png",
@@ -198,6 +219,7 @@ export const patients: Patient[] = [
   {
     id: "patient-2",
     name: "Sadie Adler",
+    email: "sadie.adler@email.com",
     age: 55,
     gender: "Female",
     avatar: "https://placehold.co/100x100.png",

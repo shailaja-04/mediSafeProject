@@ -48,7 +48,7 @@ export interface Notification {
 }
 
 export interface VitalHistoryDataPoint {
-  time: string; // e.g., "10:00 AM"
+  time: string; // e.g., "10:00 AM" or a timestamp for waveforms
   value: number;
 }
 
@@ -58,6 +58,9 @@ export interface VitalHistory {
   bloodPressureDiastolic: VitalHistoryDataPoint[];
   bloodGlucose: VitalHistoryDataPoint[];
   oxygenSaturation: VitalHistoryDataPoint[];
+  ecg: VitalHistoryDataPoint[];
+  eeg: VitalHistoryDataPoint[];
+  ppg: VitalHistoryDataPoint[];
 }
 
 export interface Prescription {
