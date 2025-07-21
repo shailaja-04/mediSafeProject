@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -42,10 +43,14 @@ const formSchema = z
     password: z
       .string()
       .min(8, { message: "Password must be at least 8 characters." }),
+    gender: z.enum(["Male", "Female", "Other"], {
+      required_error: "Please select a gender.",
+    }),
     role: z.enum(["doctor", "patient", "caretaker"], {
       required_error: "You need to select a role.",
     }),
     patientId: z.string().optional(),
+    age: z.coerce.number().optional(),
   })
   .refine(
     (data) => {
@@ -57,6 +62,18 @@ const formSchema = z
     {
       message: "Please select a patient to care for.",
       path: ["patientId"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (data.role === "patient") {
+        return data.age !== undefined && data.age > 0;
+      }
+      return true;
+    },
+    {
+      message: "Please enter a valid age.",
+      path: ["age"],
     }
   );
 
@@ -152,6 +169,28 @@ export function SignupForm() {
                 </FormItem>
               )}
             />
+             <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Gender</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your gender" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Male">Male</SelectItem>
+                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="role"
@@ -189,6 +228,21 @@ export function SignupForm() {
                 </FormItem>
               )}
             />
+            {role === "patient" && (
+                <FormField
+                    control={form.control}
+                    name="age"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Age</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="Enter your age" {...field} onChange={event => field.onChange(+event.target.value)} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
             {role === "caretaker" && (
               <FormField
                 control={form.control}

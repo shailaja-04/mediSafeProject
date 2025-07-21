@@ -1,10 +1,12 @@
+
 export type UserRole = "doctor" | "patient" | "caretaker";
+export type Gender = "Male" | "Female" | "Other";
 
 export interface DoctorDetails {
   education: string;
   hospital: string;
   availability: string;
-  gender: "Male" | "Female" | "Other";
+  gender: Gender;
 }
 
 export interface User {
@@ -14,6 +16,7 @@ export interface User {
   role: UserRole;
   avatar: string;
   password?: string; // Should be a hash in a real app
+  gender?: Gender;
   details?: DoctorDetails; // Doctor-specific details
 }
 
@@ -71,9 +74,9 @@ export interface Message {
 export interface Patient {
   id:string;
   name: string;
-  email: string;
+  email?: string;
   age: number;
-  gender: "Male" | "Female" | "Other";
+  gender: Gender;
   avatar: string;
   vitals: HealthVital[];
   vitalsHistory?: VitalHistory;

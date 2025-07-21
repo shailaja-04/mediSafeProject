@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { User, UserRole, Patient } from "@/lib/types";
+import type { User, UserRole, Patient, Gender } from "@/lib/types";
 import { users, patients } from "@/lib/mock-data";
 
 // This is a mock in-memory store. In a real app, you'd use a database.
@@ -13,6 +14,8 @@ interface SignupData {
   email: string;
   password: string; // In a real app, this should be hashed
   role: UserRole;
+  gender: Gender;
+  age?: number;
   patientId?: string;
 }
 
@@ -64,7 +67,17 @@ export function useAuth() {
         role: signupData.role,
         password: signupData.password, // Store plaintext password for this mock setup
         avatar: `https://placehold.co/100x100.png`,
+        gender: signupData.gender,
       };
+      
+       if (signupData.role === "doctor") {
+        newUser.details = {
+            gender: signupData.gender,
+            education: "",
+            hospital: "",
+            availability: ""
+        }
+      }
 
       mockUsers.push(newUser);
 
@@ -73,8 +86,8 @@ export function useAuth() {
           id: `patient-${Date.now()}`,
           name: newUser.name,
           email: newUser.email,
-          age: 0, // Should be collected in a real form
-          gender: 'Other', // Should be collected in a real form
+          age: signupData.age || 0,
+          gender: signupData.gender,
           avatar: newUser.avatar,
           vitals: [],
           medicalHistory: [],
