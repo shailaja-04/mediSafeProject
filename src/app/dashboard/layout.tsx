@@ -5,7 +5,16 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/logo";
 import { UserNav } from "@/components/dashboard/user-nav";
-import { Loader2 } from "lucide-react";
+import { Loader2, Bell } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
+import { notifications } from "@/lib/mock-data";
+
 
 export default function DashboardLayout({
   children,
@@ -35,6 +44,22 @@ export default function DashboardLayout({
         <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
           <Logo />
           <div className="flex flex-1 items-center justify-end space-x-4">
+             <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                   {notifications.filter(n => !n.read).length > 0 && (
+                     <span className="absolute top-1 right-1 flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/90 justify-center text-xs text-primary-foreground">{notifications.filter(n => !n.read).length}</span>
+                     </span>
+                   )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-96" align="end">
+                <NotificationsPanel notifications={notifications} />
+              </PopoverContent>
+            </Popover>
             <UserNav user={user} />
           </div>
         </div>

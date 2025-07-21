@@ -45,7 +45,6 @@ export default function CaretakerDashboardPage() {
             currentUser={user}
             conversation={patient.conversation}
           />
-          <NotificationsPanel notifications={notifications} />
           <ProblemReporter />
         </div>
       </div>
