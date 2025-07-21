@@ -192,5 +192,17 @@ export function useAuth() {
     }
   }, []);
 
-  return { user, loading, login, signup, logout, updateUser, updatePatient };
+  const assignCaretakerToPatient = useCallback((patientId: string, caretakerId: string) => {
+    try {
+        const patientIndex = mockPatients.findIndex(p => p.id === patientId);
+        if (patientIndex > -1) {
+            mockPatients[patientIndex].caretakerId = caretakerId;
+            localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
+        }
+    } catch (error) {
+        console.error("Failed to assign caretaker", error);
+    }
+  }, []);
+
+  return { user, loading, login, signup, logout, updateUser, updatePatient, assignCaretakerToPatient };
 }

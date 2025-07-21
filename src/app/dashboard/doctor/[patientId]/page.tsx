@@ -11,17 +11,35 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, HeartHandshake, Mail, Phone } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Mail, Phone, UserPlus } from 'lucide-react';
 import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { useAuth } from "@/hooks/use-auth";
-import type { CaretakerDetails } from '@/lib/types';
+import type { CaretakerDetails, Patient, User } from '@/lib/types';
+import * as React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DoctorPatientDetailPage() {
   const params = useParams();
   const patientId = Array.isArray(params.patientId) ? params.patientId[0] : params.patientId;
-  const { user } = useAuth();
-  const patient = patients.find((p) => p.id === patientId);
+  const { user, assignCaretakerToPatient } = useAuth();
+  
+  // Use state to manage patient data so it can be updated after assigning a caretaker
+  const [patient, setPatient] = React.useState<Patient | undefined>(() => patients.find((p) => p.id === patientId));
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = React.useState(false);
+  const [selectedCaretaker, setSelectedCaretaker] = React.useState<string | null>(null);
+
+  const { toast } = useToast();
+
+  React.useEffect(() => {
+    // This effect can be used to re-fetch patient data if it changes in a real app
+    // For now, we just ensure the initial state is set.
+    const updatedPatient = patients.find((p) => p.id === patientId);
+    setPatient(updatedPatient);
+  }, [patientId]);
+
 
   if (!patient) {
     return (
@@ -33,6 +51,26 @@ export default function DoctorPatientDetailPage() {
 
   const caretaker = users.find(u => u.id === patient.caretakerId);
   const caretakerDetails = caretaker?.details as CaretakerDetails | undefined;
+  
+  const availableCaretakers = users.filter(
+    (u) =>
+      u.role === "caretaker" &&
+      !patients.some((p) => p.caretakerId === u.id)
+  );
+
+  const handleAssignCaretaker = () => {
+    if (selectedCaretaker) {
+        assignCaretakerToPatient(patient.id, selectedCaretaker);
+        const updatedPatient = { ...patient, caretakerId: selectedCaretaker };
+        setPatient(updatedPatient);
+        toast({
+            title: "Caretaker Assigned",
+            description: "The new caretaker has been assigned to the patient.",
+        });
+        setIsAssignDialogOpen(false);
+        setSelectedCaretaker(null);
+    }
+  };
 
   const healthRecordsString = `
     Age: ${patient.age}
@@ -55,29 +93,41 @@ export default function DoctorPatientDetailPage() {
       <div className="grid gap-8 md:grid-cols-3">
         <div className="md:col-span-1 space-y-8">
           <PatientOverview patient={patient} />
-          {caretaker && (
+          
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <HeartHandshake className="h-5 w-5 text-primary" />
-                  Assigned Caretaker
-                </CardTitle>
+                <div className="flex justify-between items-center">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <HeartHandshake className="h-5 w-5 text-primary" />
+                    Assigned Caretaker
+                  </CardTitle>
+                   <Button variant="outline" size="sm" onClick={() => setIsAssignDialogOpen(true)}>
+                      <UserPlus className="mr-2 h-4 w-4"/>
+                      Assign
+                    </Button>
+                </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="font-semibold">{caretaker.name}</p>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Mail className="h-4 w-4" />
-                    <span>{caretaker.email}</span>
-                </div>
-                 {caretakerDetails?.phone && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Phone className="h-4 w-4" />
-                        <span>{caretakerDetails.phone}</span>
-                    </div>
+                {caretaker ? (
+                    <>
+                        <p className="font-semibold">{caretaker.name}</p>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Mail className="h-4 w-4" />
+                            <span>{caretaker.email}</span>
+                        </div>
+                        {caretakerDetails?.phone && (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Phone className="h-4 w-4" />
+                                <span>{caretakerDetails.phone}</span>
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    <p className="text-sm text-muted-foreground">No caretaker assigned.</p>
                 )}
               </CardContent>
             </Card>
-          )}
+          
            <ChatPanel 
             patientId={patient.id} 
             currentUser={user}
@@ -120,6 +170,39 @@ export default function DoctorPatientDetailPage() {
           />
         </div>
       </div>
+
+       <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign a Caretaker</DialogTitle>
+            <DialogDescription>
+              Select an available caretaker to assign to {patient.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Select onValueChange={setSelectedCaretaker}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select an available caretaker" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableCaretakers.length > 0 ? (
+                  availableCaretakers.map(ct => (
+                    <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="none" disabled>No available caretakers</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button onClick={handleAssignCaretaker} disabled={!selectedCaretaker}>Assign</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
