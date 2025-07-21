@@ -27,8 +27,12 @@ export function useAuth() {
     try {
       const storedUser = localStorage.getItem("user");
       const storedMockUsers = localStorage.getItem("mockUsers");
+      const storedMockPatients = localStorage.getItem("mockPatients");
       if (storedMockUsers) {
         mockUsers = JSON.parse(storedMockUsers);
+      }
+      if (storedMockPatients) {
+        mockPatients = JSON.parse(storedMockPatients);
       }
       if (storedUser) {
         const parsedUser = JSON.parse(storedUser);
@@ -116,6 +120,7 @@ export function useAuth() {
 
       try {
         localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+        localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
       } catch (error) {
          console.error("Failed to access localStorage", error);
       }
@@ -136,20 +141,39 @@ export function useAuth() {
 
   const updateUser = useCallback((updatedUser: User) => {
     try {
-        // Update user in our "database"
         const userIndex = mockUsers.findIndex(u => u.id === updatedUser.id);
         if (userIndex > -1) {
             mockUsers[userIndex] = updatedUser;
         }
-
-        // Update state and localStorage
         setUser(updatedUser);
         localStorage.setItem("user", JSON.stringify(updatedUser));
         localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+        
+        // Also update patient record if user is a patient and name/avatar changed
+        if (updatedUser.role === 'patient') {
+            const patientIndex = mockPatients.findIndex(p => p.email === updatedUser.email);
+            if (patientIndex > -1) {
+                mockPatients[patientIndex].name = updatedUser.name;
+                mockPatients[patientIndex].avatar = updatedUser.avatar;
+                localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
+            }
+        }
     } catch (error) {
         console.error("Failed to update user", error);
     }
   }, []);
+  
+  const updatePatient = useCallback((updatedPatient: Patient) => {
+    try {
+        const patientIndex = mockPatients.findIndex(p => p.id === updatedPatient.id);
+        if (patientIndex > -1) {
+            mockPatients[patientIndex] = updatedPatient;
+            localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
+        }
+    } catch (error) {
+        console.error("Failed to update patient", error);
+    }
+  }, []);
 
-  return { user, loading, login, signup, logout, updateUser };
+  return { user, loading, login, signup, logout, updateUser, updatePatient };
 }

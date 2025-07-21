@@ -6,35 +6,43 @@ import { users, patients } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2, BookHeart } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { User } from "@/lib/types";
+import type { User, Patient } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, updatePatient } = useAuth();
   const [isEditing, setIsEditing] = React.useState(false);
   const [formData, setFormData] = React.useState<User | null>(null);
+  const [patientFormData, setPatientFormData] = React.useState<Patient | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   React.useEffect(() => {
     if (user) {
       setFormData(JSON.parse(JSON.stringify(user)));
+      if (user.role === 'patient') {
+        const patientData = patients.find(p => p.email === user.email);
+        if (patientData) {
+          setPatientFormData(JSON.parse(JSON.stringify(patientData)));
+        }
+      }
     }
   }, [user]);
-  
-  const patientData = user?.role === 'patient' 
-    ? patients.find(p => p.email === user.email) 
-    : user?.role === 'caretaker' 
-    ? patients.find(p => p.caretakerId === user.id) 
+
+  const patientData = user?.role === 'patient'
+    ? patients.find(p => p.email === user.email)
+    : user?.role === 'caretaker'
+    ? patients.find(p => p.caretakerId === user.id)
     : null;
-    
+
   const assignedDoctor = patientData ? users.find(u => u.id === patientData.doctorId) : null;
   const assignedCaretaker = patientData?.caretakerId ? users.find(u => u.id === patientData.caretakerId) : null;
   const assignedPatient = user?.role === 'caretaker' ? patients.find(p => p.caretakerId === user.id) : null;
@@ -61,6 +69,19 @@ export default function ProfilePage() {
     });
   };
 
+  const handlePatientInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setPatientFormData(prev => {
+        if (!prev) return null;
+        // Assuming medicalHistory and currentMedications are comma-separated strings in the textarea
+        const valueArray = value.split(',').map(item => item.trim()).filter(Boolean);
+        return {
+            ...prev,
+            [name]: valueArray,
+        };
+    });
+  };
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -74,7 +95,7 @@ export default function ProfilePage() {
       reader.readAsDataURL(file);
     }
   };
-  
+
   const handleUploadClick = () => {
     fileInputRef.current?.click();
   };
@@ -89,16 +110,27 @@ export default function ProfilePage() {
   const handleSaveChanges = () => {
     if (formData) {
         updateUser(formData);
-        toast({
-            title: "Profile Updated",
-            description: "Your changes have been saved successfully.",
-        });
-        setIsEditing(false);
     }
+    if (patientFormData && user?.role === 'patient') {
+        updatePatient(patientFormData);
+    }
+    toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+    });
+    setIsEditing(false);
   };
-  
+
   const handleCancel = () => {
-    setFormData(JSON.parse(JSON.stringify(user))); // Reset to original user data
+     if (user) {
+      setFormData(JSON.parse(JSON.stringify(user)));
+      if (user.role === 'patient') {
+        const patientData = patients.find(p => p.email === user.email);
+        if (patientData) {
+          setPatientFormData(JSON.parse(JSON.stringify(patientData)));
+        }
+      }
+    }
     setIsEditing(false);
   }
 
@@ -135,6 +167,32 @@ export default function ProfilePage() {
         {assignedDoctor && <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor.name} />}
         {assignedCaretaker && <InfoItem icon={Heart} label="Assigned Caretaker" value={assignedCaretaker.name} />}
       </div>
+      {patientFormData && (
+        <>
+            <Separator className="my-6" />
+            <div className="space-y-4">
+                <h3 className="text-lg font-semibold">My Health Details</h3>
+                <InfoItem icon={BookHeart} label="Medical History" value={patientFormData.medicalHistory.join(', ')} isEditing={isEditing}>
+                    <Textarea
+                        name="medicalHistory"
+                        value={patientFormData.medicalHistory.join(', ')}
+                        onChange={handlePatientInputChange}
+                        rows={4}
+                        placeholder="e.g., Hypertension, Asthma"
+                    />
+                </InfoItem>
+                 <InfoItem icon={Pill} label="Current Medications" value={patientFormData.currentMedications.join(', ')} isEditing={isEditing}>
+                    <Textarea
+                        name="currentMedications"
+                        value={patientFormData.currentMedications.join(', ')}
+                        onChange={handlePatientInputChange}
+                        rows={4}
+                        placeholder="e.g., Lisinopril 10mg, Albuterol Inhaler"
+                    />
+                </InfoItem>
+            </div>
+        </>
+      )}
     </>
   );
 
@@ -211,12 +269,12 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-6 pt-4">
             <div className="space-y-4">
-              <InfoItem icon={UserIcon} label="Full Name" value={user.name} isEditing={isEditing}>
+              <InfoItem icon={UserIcon} label="Full Name" value={formData.name} isEditing={isEditing}>
                  <Input name="name" value={formData.name} onChange={handleInputChange} />
               </InfoItem>
-              <InfoItem icon={Mail} label="Email Address" value={user.email} />
+              <InfoItem icon={Mail} label="Email Address" value={formData.email} />
               <InfoItem icon={Shield} label="Role">
-                <Badge variant="outline" className="capitalize">{user.role}</Badge>
+                <Badge variant="outline" className="capitalize">{formData.role}</Badge>
               </InfoItem>
             </div>
             
@@ -262,7 +320,7 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
             ) : value ? (
                 <p className="font-medium">{value}</p>
             ) : (
-                 !isEditable && children 
+                 !isEditable && children
             )}
             </div>
         </div>
