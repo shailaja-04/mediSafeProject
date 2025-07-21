@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -6,14 +7,14 @@ import { users, patients } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2, BookHeart, Pill } from "lucide-react";
+import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2, BookHeart, Pill, Phone, Building } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { User, Patient } from "@/lib/types";
+import type { User, Patient, DoctorDetails, CaretakerDetails } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -143,22 +144,24 @@ export default function ProfilePage() {
     return null; // Or a loading state
   }
 
+  const doctorDetails = formData.details as DoctorDetails;
+  const caretakerDetails = formData.details as CaretakerDetails;
+
+
   const renderDoctorDetails = () => (
     <>
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Professional Information</h3>
-        <InfoItem icon={UserIcon} label="Gender" value={formData.details?.gender} isEditing={isEditing}>
-           <Input name="details.gender" value={formData.details?.gender || ''} onChange={handleInputChange} />
+        <InfoItem icon={UserIcon} label="Gender" value={formData.gender} />
+        <InfoItem icon={Stethoscope} label="Education" value={doctorDetails?.education} isEditing={isEditing}>
+            <Input name="details.education" value={doctorDetails?.education || ''} onChange={handleInputChange} />
         </InfoItem>
-        <InfoItem icon={Stethoscope} label="Education" value={formData.details?.education} isEditing={isEditing}>
-            <Input name="details.education" value={formData.details?.education || ''} onChange={handleInputChange} />
+        <InfoItem icon={Building} label="Current Hospital" value={doctorDetails?.hospital} isEditing={isEditing}>
+            <Input name="details.hospital" value={doctorDetails?.hospital || ''} onChange={handleInputChange} />
         </InfoItem>
-        <InfoItem icon={Briefcase} label="Current Hospital" value={formData.details?.hospital} isEditing={isEditing}>
-            <Input name="details.hospital" value={formData.details?.hospital || ''} onChange={handleInputChange} />
-        </InfoItem>
-        <InfoItem icon={Clock} label="Availability" value={formData.details?.availability} isEditing={isEditing}>
-            <Input name="details.availability" value={formData.details?.availability || ''} onChange={handleInputChange} />
+        <InfoItem icon={Clock} label="Availability" value={doctorDetails?.availability} isEditing={isEditing}>
+            <Input name="details.availability" value={doctorDetails?.availability || ''} onChange={handleInputChange} />
         </InfoItem>
       </div>
     </>
@@ -205,12 +208,18 @@ export default function ProfilePage() {
     <>
       <Separator className="my-6" />
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold">Assignment</h3>
+        <h3 className="text-lg font-semibold">Caretaker Information</h3>
         {assignedPatient ? (
-          <InfoItem icon={UserCog} label="Monitoring" value={assignedPatient.name} />
+          <InfoItem icon={UserCog} label="Monitoring Patient" value={assignedPatient.name} />
         ) : (
           <InfoItem icon={UserCog} label="Assignment" value="Not currently assigned to a patient." />
         )}
+        <InfoItem icon={Heart} label="Relationship to Patient" value={caretakerDetails?.relationship} isEditing={isEditing}>
+           <Input name="details.relationship" value={caretakerDetails?.relationship || ''} onChange={handleInputChange} />
+        </InfoItem>
+        <InfoItem icon={Phone} label="Phone Number" value={caretakerDetails?.phone} isEditing={isEditing}>
+           <Input name="details.phone" value={caretakerDetails?.phone || ''} onChange={handleInputChange} />
+        </InfoItem>
       </div>
     </>
   );

@@ -51,6 +51,8 @@ const formSchema = z
     }),
     patientId: z.string().optional(),
     age: z.coerce.number().optional(),
+    relationship: z.string().optional(),
+    phone: z.string().optional(),
   })
   .refine(
     (data) => {
@@ -62,6 +64,30 @@ const formSchema = z
     {
       message: "Please select a patient to care for.",
       path: ["patientId"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (data.role === "caretaker") {
+        return !!data.relationship && data.relationship.length > 2;
+      }
+      return true;
+    },
+    {
+      message: "Relationship must be at least 3 characters.",
+      path: ["relationship"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (data.role === "caretaker") {
+        return !!data.phone && data.phone.length > 5;
+      }
+      return true;
+    },
+    {
+      message: "Please enter a valid phone number.",
+      path: ["phone"],
     }
   )
   .refine(
@@ -91,6 +117,8 @@ export function SignupForm() {
       email: "",
       password: "",
       age: undefined,
+      relationship: "",
+      phone: ""
     },
   });
 
@@ -245,35 +273,63 @@ export function SignupForm() {
                 />
             )}
             {role === "caretaker" && (
-              <FormField
-                control={form.control}
-                name="patientId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Patient to Care For</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
+              <>
+                <FormField
+                  control={form.control}
+                  name="relationship"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Relationship to Patient</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a patient" />
-                        </SelectTrigger>
+                        <Input placeholder="e.g., Spouse, Son, Daughter" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        {patients
-                          .filter((p) => !p.caretakerId)
-                          .map((patient) => (
-                            <SelectItem key={patient.id} value={patient.id}>
-                              {patient.name}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input type="tel" placeholder="Enter your phone number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="patientId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Patient to Care For</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a patient" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {patients
+                            .filter((p) => !p.caretakerId)
+                            .map((patient) => (
+                              <SelectItem key={patient.id} value={patient.id}>
+                                {patient.name}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
             )}
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? "Creating Account..." : "Sign Up"}

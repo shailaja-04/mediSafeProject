@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { User, UserRole, Patient, Gender } from "@/lib/types";
+import type { User, UserRole, Patient, Gender, CaretakerDetails } from "@/lib/types";
 import { users, patients } from "@/lib/mock-data";
 
 // This is a mock in-memory store. In a real app, you'd use a database.
@@ -17,6 +17,8 @@ interface SignupData {
   gender: Gender;
   age?: number;
   patientId?: string;
+  relationship?: string;
+  phone?: string;
 }
 
 export function useAuth() {
@@ -89,6 +91,14 @@ export function useAuth() {
             availability: ""
         }
       }
+
+      if (signupData.role === "caretaker" && signupData.relationship && signupData.phone) {
+        newUser.details = {
+          relationship: signupData.relationship,
+          phone: signupData.phone
+        } as CaretakerDetails;
+      }
+
 
       mockUsers.push(newUser);
 
