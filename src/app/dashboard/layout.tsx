@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/logo";
@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
-import { notifications, patients } from "@/lib/mock-data";
+import { notifications as initialNotifications, patients as initialPatients } from "@/lib/mock-data";
 import { MessageCenterPanel } from "@/components/dashboard/message-center-panel";
+import type { Notification, Patient } from "@/lib/types";
 
 
 export default function DashboardLayout({
@@ -24,12 +25,38 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
+  const [patients, setPatients] = useState<Patient[]>(initialPatients);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
     }
   }, [user, loading, router]);
+  
+  // This is a mock way of updating patient data when a message is "read" in a chat panel.
+  // In a real app, this would be handled via a global state management solution or API calls.
+  useEffect(() => {
+    const handleStorageChange = () => {
+       try {
+        const updatedPatients = localStorage.getItem("mockPatients");
+        if (updatedPatients) {
+          setPatients(JSON.parse(updatedPatients));
+        }
+      } catch (error) {
+        console.error("Failed to update patient state from localStorage", error);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    // Initial load from storage in case it was updated in another tab/component
+    handleStorageChange();
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    }
+  }, []);
+
 
   if (loading || !user) {
     return (
@@ -42,6 +69,15 @@ export default function DashboardLayout({
   const unreadMessagesCount = patients.reduce((count, patient) => {
     return count + patient.conversation.filter(m => !m.read && m.senderId !== user.id).length;
   }, 0);
+
+  const unreadNotificationsCount = notifications.filter(n => !n.read).length;
+
+  const handleMarkNotificationsRead = () => {
+    if (unreadNotificationsCount > 0) {
+        const updatedNotifications = notifications.map(n => ({ ...n, read: true }));
+        setNotifications(updatedNotifications);
+    }
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -66,14 +102,14 @@ export default function DashboardLayout({
                 <MessageCenterPanel currentUser={user} patients={patients} />
               </PopoverContent>
             </Popover>
-             <Popover>
+             <Popover onOpenChange={(open) => open && handleMarkNotificationsRead()}>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
                   <Bell className="h-5 w-5" />
-                   {notifications.filter(n => !n.read).length > 0 && (
+                   {unreadNotificationsCount > 0 && (
                      <span className="absolute top-1 right-1 flex h-3 w-3">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/90 justify-center text-xs text-primary-foreground">{notifications.filter(n => !n.read).length}</span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/90 justify-center text-xs text-primary-foreground">{unreadNotificationsCount}</span>
                      </span>
                    )}
                 </Button>

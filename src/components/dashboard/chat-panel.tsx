@@ -27,7 +27,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Message, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { users } from "@/lib/mock-data";
+import { users, patients as mockPatients } from "@/lib/mock-data";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 
 const formSchema = z.object({
@@ -46,13 +46,40 @@ export function ChatPanel({ patientId, currentUser, conversation }: ChatPanelPro
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [messages, setMessages] = React.useState(conversation);
+  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      message: "",
-    },
-  });
+  React.useEffect(() => {
+    if (!currentUser) return;
+
+    const hasUnread = messages.some(m => !m.read && m.senderId !== currentUser.id);
+
+    if (hasUnread) {
+        const updatedMessages = messages.map(m => 
+            m.senderId !== currentUser.id ? { ...m, read: true } : m
+        );
+        setMessages(updatedMessages);
+
+        // This is a hack for the prototype to communicate state change back to the layout.
+        // In a real app, you would use a global state manager (like Redux, Zustand) or an API call.
+        try {
+            const storedPatients = JSON.parse(localStorage.getItem("mockPatients") || JSON.stringify(mockPatients));
+            const patientIndex = storedPatients.findIndex((p: any) => p.id === patientId);
+            if (patientIndex > -1) {
+                storedPatients[patientIndex].conversation = updatedMessages;
+                localStorage.setItem("mockPatients", JSON.stringify(storedPatients));
+                // Dispatch a storage event to notify other components (like the layout) of the change.
+                window.dispatchEvent(new Event("storage"));
+            }
+        } catch (error) {
+            console.error("Failed to update localStorage", error);
+        }
+    }
+
+    if(scrollAreaRef.current) {
+        scrollAreaRef.current.scrollTo({ top: scrollAreaRef.current.scrollHeight });
+    }
+  }, [messages, currentUser, patientId]);
+
 
   // This is a mock submission handler.
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -64,6 +91,7 @@ export function ChatPanel({ patientId, currentUser, conversation }: ChatPanelPro
       senderId: currentUser.id,
       timestamp: new Date().toISOString(),
       text: values.message,
+      read: false,
     };
 
     setTimeout(() => {
@@ -91,7 +119,7 @@ export function ChatPanel({ patientId, currentUser, conversation }: ChatPanelPro
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full pr-4">
+        <ScrollArea ref={scrollAreaRef} className="h-full pr-4">
           <div className="space-y-4">
             {messages.map((message) => {
               const sender = getSender(message.senderId);
