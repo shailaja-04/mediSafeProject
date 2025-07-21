@@ -47,6 +47,13 @@ export function ChatPanel({ patientId, currentUser, conversation }: ChatPanelPro
   const [isLoading, setIsLoading] = React.useState(false);
   const [messages, setMessages] = React.useState(conversation);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
+  
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      message: "",
+    },
+  });
 
   React.useEffect(() => {
     if (!currentUser) return;
