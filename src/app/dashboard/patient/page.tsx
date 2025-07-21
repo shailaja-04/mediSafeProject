@@ -54,10 +54,10 @@ export default function PatientDashboardPage() {
     <div className="container mx-auto py-10">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">
-          Welcome, {patient.name}
+          Patient Dashboard
         </h1>
         <p className="text-muted-foreground">
-          Here is your current health overview.
+          Welcome, {patient.name}. Here is your current health overview.
         </p>
       </div>
       <div className="mt-8 grid gap-8 md:grid-cols-3">
