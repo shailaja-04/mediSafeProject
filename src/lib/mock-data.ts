@@ -99,24 +99,28 @@ const arthurMorganConversation: Message[] = [
         senderId: 'user-doc-1',
         timestamp: '2024-07-30T10:00:00Z',
         text: "Hello Arthur and John, I've seen the latest report about the cough. I've prescribed Amoxicillin. Please make sure he takes it as directed.",
+        read: true,
     },
     {
         id: 'msg-2',
         senderId: 'user-care-1',
         timestamp: '2024-07-30T10:05:00Z',
         text: "Thanks, Dr. Reed. I'll pick it up from the pharmacy this afternoon. How is he doing otherwise?",
+        read: false,
     },
     {
         id: 'msg-3',
         senderId: 'user-pat-1',
         timestamp: '2024-07-30T10:10:00Z',
         text: "I'm feeling a bit better today, thank you both. Just a little tired.",
+        read: false,
     },
      {
         id: 'msg-4',
         senderId: 'user-doc-1',
         timestamp: '2024-07-30T10:15:00Z',
-        text: "That's good to hear, Arthur. The tiredness could be from the cough. Rest up, and John, please keep an eye on his temperature.",
+        text: "That's good to hear, Arthur. Rest up, and John, please keep an eye on his temperature.",
+        read: true,
     },
 ];
 
@@ -210,7 +214,15 @@ export const patients: Patient[] = [
             id: 'msg-sadie-1',
             senderId: 'user-doc-1',
             timestamp: '2024-07-30T14:00:00Z',
-            text: 'Hi Sadie, I saw your report about shortness of breath. Please use your Albuterol inhaler and let me know if it helps. If not, we should schedule a check-up.'
+            text: 'Hi Sadie, I saw your report about shortness of breath. Please use your Albuterol inhaler and let me know if it helps. If not, we should schedule a check-up.',
+            read: true,
+        },
+        {
+            id: 'msg-sadie-2',
+            senderId: 'user-pat-sadie-adler', // This ID doesn't exist in users, but for demo purposes.
+            timestamp: '2024-07-30T14:05:00Z',
+            text: 'I used it and I am feeling much better now. Thank you, doctor!',
+            read: false,
         }
     ],
   },

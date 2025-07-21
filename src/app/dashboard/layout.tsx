@@ -38,6 +38,10 @@ export default function DashboardLayout({
       </div>
     );
   }
+  
+  const unreadMessagesCount = patients.reduce((count, patient) => {
+    return count + patient.conversation.filter(m => !m.read && m.senderId !== user.id).length;
+  }, 0);
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -47,8 +51,14 @@ export default function DashboardLayout({
           <div className="flex flex-1 items-center justify-end space-x-2">
              <Popover>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="relative">
                     <MessageSquare className="h-5 w-5" />
+                    {unreadMessagesCount > 0 && (
+                     <span className="absolute top-1 right-1 flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-primary/90 justify-center text-xs text-primary-foreground">{unreadMessagesCount}</span>
+                     </span>
+                   )}
                     <span className="sr-only">Messages</span>
                 </Button>
               </PopoverTrigger>

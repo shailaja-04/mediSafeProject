@@ -57,6 +57,7 @@ export interface Message {
   senderId: string;
   timestamp: string;
   text: string;
+  read: boolean;
 }
 
 export interface Patient {
