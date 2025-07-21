@@ -35,7 +35,6 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { patients } from "@/lib/mock-data";
-import { sendOtp } from "@/ai/flows/send-otp-flow";
 
 const formSchema = z
   .object({
@@ -54,7 +53,6 @@ const formSchema = z
     age: z.coerce.number().optional(),
     relationship: z.string().optional(),
     phone: z.string().optional(),
-    otp: z.string().length(6, { message: "OTP must be 6 digits." }).optional(),
   })
   .refine(
     (data) => {
@@ -111,8 +109,6 @@ export function SignupForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [otpSent, setOtpSent] = React.useState(false);
-  const [generatedOtp, setGeneratedOtp] = React.useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -128,36 +124,8 @@ export function SignupForm() {
 
   const role = form.watch("role");
 
-  const handleSendOtp = async () => {
-    setError(null);
-    const emailIsValid = await form.trigger("email");
-    if (!emailIsValid) return;
-
-    setIsLoading(true);
-    try {
-      const response = await sendOtp({ email: form.getValues("email") });
-      setGeneratedOtp(response.otp);
-      setOtpSent(true);
-      toast({
-        title: "OTP Sent",
-        description: "An OTP has been sent to your email (check the console).",
-      });
-    } catch (e) {
-      console.error(e);
-      setError("Failed to send OTP. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-
   function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
-    if (values.otp !== generatedOtp) {
-        setError("The OTP you entered is incorrect. Please try again.");
-        return;
-    }
-
     setIsLoading(true);
     setTimeout(() => {
       const result = signup(values);
@@ -167,8 +135,6 @@ export function SignupForm() {
           description: "You have successfully signed up. Please log in.",
         });
         form.reset();
-        setOtpSent(false);
-        setGeneratedOtp(null);
       } else {
         setError(result.error || "An unknown error occurred.");
       }
@@ -190,7 +156,7 @@ export function SignupForm() {
             {error && (
               <p className="text-sm font-medium text-destructive">{error}</p>
             )}
-            <fieldset disabled={otpSent} className="space-y-4">
+            <fieldset className="space-y-4">
                  <FormField
                     control={form.control}
                     name="name"
@@ -365,32 +331,9 @@ export function SignupForm() {
                     )}
             </fieldset>
 
-             {otpSent && (
-              <FormField
-                control={form.control}
-                name="otp"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Verification Code</FormLabel>
-                    <FormControl>
-                      <Input placeholder="123456" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-            
-            {!otpSent ? (
-              <Button type="button" className="w-full" disabled={isLoading} onClick={handleSendOtp}>
-                {isLoading ? <><Loader2 className="animate-spin" /> Sending OTP...</> : "Send Verification Code"}
-              </Button>
-            ) : (
-               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? <><Loader2 className="animate-spin" /> Creating Account...</> : "Create Account"}
-              </Button>
-            )}
-
+             <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? <><Loader2 className="animate-spin" /> Creating Account...</> : "Create Account"}
+            </Button>
           </form>
         </Form>
       </CardContent>
