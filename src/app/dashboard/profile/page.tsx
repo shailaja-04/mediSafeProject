@@ -52,6 +52,10 @@ export default function ProfilePage() {
         if (keys.length > 1) {
             let current: any = newFormData;
             for (let i = 0; i < keys.length - 1; i++) {
+                if (!current[keys[i]]) {
+                  // If the nested object doesn't exist, create it.
+                  current[keys[i]] = {};
+                }
                 current = current[keys[i]];
             }
             current[keys[keys.length - 1]] = value;
@@ -84,16 +88,16 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Professional Information</h3>
         <InfoItem icon={UserIcon} label="Gender" value={user.details?.gender} isEditing={isEditing}>
-           <Input name="details.gender" value={formData.details?.gender} onChange={handleInputChange} />
+           <Input name="details.gender" value={formData.details?.gender || ''} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Stethoscope} label="Education" value={user.details?.education} isEditing={isEditing}>
-            <Input name="details.education" value={formData.details?.education} onChange={handleInputChange} />
+            <Input name="details.education" value={formData.details?.education || ''} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Briefcase} label="Current Hospital" value={user.details?.hospital} isEditing={isEditing}>
-            <Input name="details.hospital" value={formData.details?.hospital} onChange={handleInputChange} />
+            <Input name="details.hospital" value={formData.details?.hospital || ''} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Clock} label="Availability" value={user.details?.availability} isEditing={isEditing}>
-            <Input name="details.availability" value={formData.details?.availability} onChange={handleInputChange} />
+            <Input name="details.availability" value={formData.details?.availability || ''} onChange={handleInputChange} />
         </InfoItem>
       </div>
     </>
