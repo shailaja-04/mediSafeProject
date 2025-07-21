@@ -26,6 +26,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -121,6 +122,11 @@ export function PatientTable({ patients }: PatientTableProps) {
                 onClick={() => router.push(`/dashboard/doctor/${patient.id}`)}
               >
                 View Records
+              </DropdownMenuItem>
+               <DropdownMenuItem
+                onClick={() => router.push(`/dashboard/doctor/${patient.id}`)}
+              >
+                Message Patient
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
