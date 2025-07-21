@@ -18,7 +18,7 @@ export default function PatientDashboardPage() {
   const [selectedDoctor, setSelectedDoctor] = React.useState<User | null>(null);
 
   // In a real app, you would fetch patient data based on the logged-in user's ID.
-  const patient = patients.find((p) => p.name === user?.name);
+  const patient = patients.find((p) => p.email === user?.email);
   const doctors = users.filter(u => u.role === 'doctor');
 
   if (!patient) {
