@@ -30,17 +30,24 @@ export function useAuth() {
       const storedUser = localStorage.getItem("user");
       const storedMockUsers = localStorage.getItem("mockUsers");
       const storedMockPatients = localStorage.getItem("mockPatients");
+      
       if (storedMockUsers) {
         mockUsers = JSON.parse(storedMockUsers);
+      } else {
+        localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
       }
+
       if (storedMockPatients) {
         mockPatients = JSON.parse(storedMockPatients);
+      } else {
+        localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
       }
+
       if (storedUser) {
         const parsedUser = JSON.parse(storedUser);
         // Re-sync user state with potentially updated mockUsers from another session
         const currentUserInDb = mockUsers.find(u => u.id === parsedUser.id);
-        setUser(currentUserInDb || parsedUser);
+        setUser(currentUserInDb || null);
       }
     } catch (error) {
       console.error("Failed to access localStorage", error);
@@ -81,11 +88,11 @@ export function useAuth() {
         password: signupData.password, // Store plaintext password for this mock setup
         avatar: `https://placehold.co/100x100.png`,
         gender: signupData.gender,
+        details: {},
       };
       
        if (signupData.role === "doctor") {
         newUser.details = {
-            gender: signupData.gender,
             education: "",
             hospital: "",
             availability: ""
