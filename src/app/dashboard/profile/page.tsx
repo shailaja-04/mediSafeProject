@@ -18,30 +18,25 @@ import type { User } from "@/lib/types";
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = React.useState(false);
-  // Separate state for form data to avoid mutating the original user object directly
   const [formData, setFormData] = React.useState<User | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   React.useEffect(() => {
-    // Initialize form data when user object is available or changes
     if (user) {
-      setFormData(JSON.parse(JSON.stringify(user))); // Deep copy
+      setFormData(JSON.parse(JSON.stringify(user)));
     }
   }, [user]);
-
-  if (!user || !formData) {
-    return null; // Or a loading state
-  }
   
-  const patientData = user.role === 'patient' 
+  const patientData = user?.role === 'patient' 
     ? patients.find(p => p.email === user.email) 
-    : user.role === 'caretaker' 
+    : user?.role === 'caretaker' 
     ? patients.find(p => p.caretakerId === user.id) 
     : null;
     
   const assignedDoctor = patientData ? users.find(u => u.id === patientData.doctorId) : null;
   const assignedCaretaker = patientData?.caretakerId ? users.find(u => u.id === patientData.caretakerId) : null;
-  const assignedPatient = user.role === 'caretaker' ? patients.find(p => p.caretakerId === user.id) : null;
+  const assignedPatient = user?.role === 'caretaker' ? patients.find(p => p.caretakerId === user.id) : null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -53,7 +48,6 @@ export default function ProfilePage() {
             let current: any = newFormData;
             for (let i = 0; i < keys.length - 1; i++) {
                 if (!current[keys[i]]) {
-                  // If the nested object doesn't exist, create it.
                   current[keys[i]] = {};
                 }
                 current = current[keys[i]];
@@ -64,6 +58,24 @@ export default function ProfilePage() {
         }
         return newFormData;
     });
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => {
+          if (!prev) return null;
+          return { ...prev, avatar: reader.result as string };
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleSaveChanges = () => {
@@ -80,6 +92,10 @@ export default function ProfilePage() {
   const handleCancel = () => {
     setFormData(JSON.parse(JSON.stringify(user))); // Reset to original user data
     setIsEditing(false);
+  }
+
+  if (!user || !formData) {
+    return null; // Or a loading state
   }
 
   const renderDoctorDetails = () => (
@@ -138,18 +154,25 @@ export default function ProfilePage() {
             <div className="flex items-start gap-6">
                 <div className="relative">
                     <Avatar className="h-24 w-24 border-2 border-primary">
-                        <AvatarImage src={user.avatar} alt={user.name} data-ai-hint="person" />
+                        <AvatarImage src={formData.avatar} alt={formData.name} data-ai-hint="person" />
                         <AvatarFallback className="text-3xl">
-                        {user.name.charAt(0)}
+                        {formData.name.charAt(0)}
                         </AvatarFallback>
                     </Avatar>
-                     <Button variant="outline" size="icon" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full" disabled>
+                     <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleAvatarChange}
+                        className="hidden"
+                        accept="image/*"
+                      />
+                     <Button variant="outline" size="icon" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full" onClick={handleUploadClick}>
                         <Upload className="h-4 w-4" />
                         <span className="sr-only">Upload new picture</span>
                     </Button>
                 </div>
               <div className="space-y-1 pt-2">
-                <CardTitle className="text-3xl">{user.name}</CardTitle>
+                <CardTitle className="text-3xl">{formData.name}</CardTitle>
                 <CardDescription>Your personal account details.</CardDescription>
               </div>
             </div>
