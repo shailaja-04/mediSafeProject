@@ -111,16 +111,16 @@ export default function ProfilePage() {
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Professional Information</h3>
-        <InfoItem icon={UserIcon} label="Gender" value={user.details?.gender} isEditing={isEditing}>
+        <InfoItem icon={UserIcon} label="Gender" value={formData.details?.gender} isEditing={isEditing}>
            <Input name="details.gender" value={formData.details?.gender || ''} onChange={handleInputChange} />
         </InfoItem>
-        <InfoItem icon={Stethoscope} label="Education" value={user.details?.education} isEditing={isEditing}>
+        <InfoItem icon={Stethoscope} label="Education" value={formData.details?.education} isEditing={isEditing}>
             <Input name="details.education" value={formData.details?.education || ''} onChange={handleInputChange} />
         </InfoItem>
-        <InfoItem icon={Briefcase} label="Current Hospital" value={user.details?.hospital} isEditing={isEditing}>
+        <InfoItem icon={Briefcase} label="Current Hospital" value={formData.details?.hospital} isEditing={isEditing}>
             <Input name="details.hospital" value={formData.details?.hospital || ''} onChange={handleInputChange} />
         </InfoItem>
-        <InfoItem icon={Clock} label="Availability" value={user.details?.availability} isEditing={isEditing}>
+        <InfoItem icon={Clock} label="Availability" value={formData.details?.availability} isEditing={isEditing}>
             <Input name="details.availability" value={formData.details?.availability || ''} onChange={handleInputChange} />
         </InfoItem>
       </div>

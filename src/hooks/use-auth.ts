@@ -26,8 +26,15 @@ export function useAuth() {
   useEffect(() => {
     try {
       const storedUser = localStorage.getItem("user");
+      const storedMockUsers = localStorage.getItem("mockUsers");
+      if (storedMockUsers) {
+        mockUsers = JSON.parse(storedMockUsers);
+      }
       if (storedUser) {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        // Re-sync user state with potentially updated mockUsers from another session
+        const currentUserInDb = mockUsers.find(u => u.id === parsedUser.id);
+        setUser(currentUserInDb || parsedUser);
       }
     } catch (error) {
       console.error("Failed to access localStorage", error);
@@ -107,6 +114,12 @@ export function useAuth() {
           }
       }
 
+      try {
+        localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+      } catch (error) {
+         console.error("Failed to access localStorage", error);
+      }
+
       return { success: true, user: newUser };
     },
     []
@@ -132,6 +145,7 @@ export function useAuth() {
         // Update state and localStorage
         setUser(updatedUser);
         localStorage.setItem("user", JSON.stringify(updatedUser));
+        localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
     } catch (error) {
         console.error("Failed to update user", error);
     }
