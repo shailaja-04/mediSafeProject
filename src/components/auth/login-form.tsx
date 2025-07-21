@@ -37,15 +37,13 @@ import type { UserRole } from "@/lib/types";
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(1, { message: "Password is required." }),
-  role: z.enum(["doctor", "patient", "caretaker"], {
-    required_error: "You need to select a role.",
-  }),
 });
 
 export function LoginForm() {
   const router = useRouter();
   const { login } = useAuth();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -57,11 +55,14 @@ export function LoginForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
+    setError(null);
     // Simulate API call
     setTimeout(() => {
-      const user = login(values.role as UserRole);
+      const user = login(values.email, values.password);
       if (user) {
         router.push("/dashboard");
+      } else {
+        setError("Invalid credentials or user does not exist.");
       }
       setIsLoading(false);
     }, 1000);
@@ -72,49 +73,15 @@ export function LoginForm() {
       <CardHeader>
         <CardTitle className="text-2xl">Welcome Back</CardTitle>
         <CardDescription>
-          Select your role and sign in to your account.
+          Sign in to your account to continue.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Role</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="doctor">
-                        <span className="flex items-center gap-2">
-                          <Stethoscope className="h-4 w-4" /> Doctor
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="patient">
-                        <span className="flex items-center gap-2">
-                          <User className="h-4 w-4" /> Patient
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="caretaker">
-                        <span className="flex items-center gap-2">
-                          <HeartHandshake className="h-4 w-4" /> Caretaker
-                        </span>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {error && (
+              <p className="text-sm font-medium text-destructive">{error}</p>
+            )}
             <FormField
               control={form.control}
               name="email"

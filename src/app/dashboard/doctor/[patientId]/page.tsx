@@ -1,4 +1,4 @@
-import { patients } from "@/lib/mock-data";
+import { patients, users } from "@/lib/mock-data";
 import { PatientOverview } from "@/components/dashboard/patient-overview";
 import { HealthVitals } from "@/components/dashboard/health-vitals";
 import { MedicationSuggester } from "@/components/dashboard/medication-suggester";
@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, HeartHandshake } from 'lucide-react';
 
 export default function DoctorPatientDetailPage({
   params,
@@ -23,6 +23,8 @@ export default function DoctorPatientDetailPage({
       </div>
     );
   }
+
+  const caretaker = users.find(u => u.id === patient.caretakerId);
 
   const healthRecordsString = `
     Age: ${patient.age}
@@ -43,8 +45,22 @@ export default function DoctorPatientDetailPage({
       </Button>
 
       <div className="grid gap-8 md:grid-cols-3">
-        <div className="md:col-span-1">
+        <div className="md:col-span-1 space-y-8">
           <PatientOverview patient={patient} />
+          {caretaker && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <HeartHandshake className="h-5 w-5 text-primary" />
+                  Assigned Caretaker
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="font-semibold">{caretaker.name}</p>
+                <p className="text-sm text-muted-foreground">{caretaker.email}</p>
+              </CardContent>
+            </Card>
+          )}
         </div>
         <div className="space-y-8 md:col-span-2">
           <HealthVitals vitals={patient.vitals} />

@@ -38,16 +38,22 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Patient } from "@/lib/types";
+import type { Patient, User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { users } from "@/lib/mock-data";
 
-export function PatientTable({ patients }: { patients: Patient[] }) {
+
+interface PatientTableProps {
+  patients: (Patient & { caretaker?: User })[];
+}
+
+export function PatientTable({ patients }: PatientTableProps) {
   const router = useRouter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
 
-  const columns: ColumnDef<Patient>[] = [
+  const columns: ColumnDef<Patient & { caretaker?: User }>[] = [
     {
       accessorKey: "name",
       header: ({ column }) => (
@@ -75,9 +81,12 @@ export function PatientTable({ patients }: { patients: Patient[] }) {
       cell: ({ row }) => <div>{row.getValue("age")}</div>,
     },
     {
-      accessorKey: "gender",
-      header: "Gender",
-      cell: ({ row }) => <div>{row.getValue("gender")}</div>,
+      accessorKey: "caretaker",
+      header: "Caretaker",
+      cell: ({ row }) => {
+        const caretaker = users.find(u => u.id === row.original.caretakerId);
+        return <div>{caretaker?.name || 'N/A'}</div>;
+      },
     },
     {
       accessorKey: "problemReports",

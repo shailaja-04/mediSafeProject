@@ -6,6 +6,7 @@ export interface User {
   email: string;
   role: UserRole;
   avatar: string;
+  password?: string; // Should be a hash in a real app
 }
 
 export interface HealthVital {

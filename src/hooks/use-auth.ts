@@ -1,8 +1,20 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { User, UserRole } from "@/lib/types";
-import { users } from "@/lib/mock-data";
+import type { User, UserRole, Patient } from "@/lib/types";
+import { users, patients } from "@/lib/mock-data";
+
+// This is a mock in-memory store. In a real app, you'd use a database.
+let mockUsers: User[] = [...users];
+let mockPatients: Patient[] = [...patients];
+
+interface SignupData {
+  name: string;
+  email: string;
+  password: string; // In a real app, this should be hashed
+  role: UserRole;
+  patientId?: string;
+}
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -10,10 +22,9 @@ export function useAuth() {
 
   useEffect(() => {
     try {
-      const storedUserRole = localStorage.getItem("userRole");
-      if (storedUserRole) {
-        const loggedInUser = users.find(u => u.role === storedUserRole);
-        setUser(loggedInUser || null);
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
       }
     } catch (error) {
       console.error("Failed to access localStorage", error);
@@ -22,28 +33,77 @@ export function useAuth() {
     }
   }, []);
 
-  const login = useCallback((role: UserRole) => {
-    const userToLogin = users.find(u => u.role === role);
+  const login = useCallback((email: string, password: string): User | null => {
+    // In a real app, you'd verify the password hash
+    const userToLogin = mockUsers.find(
+      (u) => u.email === email && u.password === password
+    );
     if (userToLogin) {
       try {
-        localStorage.setItem("userRole", role);
+        localStorage.setItem("user", JSON.stringify(userToLogin));
         setUser(userToLogin);
+        return userToLogin;
       } catch (error) {
-         console.error("Failed to access localStorage", error);
+        console.error("Failed to access localStorage", error);
+        return null;
       }
-      return userToLogin;
     }
     return null;
   }, []);
 
+  const signup = useCallback(
+    (signupData: SignupData): { success: boolean; user?: User; error?: string } => {
+      if (mockUsers.some((u) => u.email === signupData.email)) {
+        return { success: false, error: "An account with this email already exists." };
+      }
+
+      const newUser: User = {
+        id: `user-${Date.now()}`,
+        name: signupData.name,
+        email: signupData.email,
+        role: signupData.role,
+        password: signupData.password, // Store plaintext password for this mock setup
+        avatar: `https://placehold.co/100x100.png`,
+      };
+
+      mockUsers.push(newUser);
+
+      if (signupData.role === "patient") {
+        const newPatient: Patient = {
+          id: `patient-${Date.now()}`,
+          name: newUser.name,
+          age: 0, // Should be collected in a real form
+          gender: 'Other', // Should be collected in a real form
+          avatar: newUser.avatar,
+          vitals: [],
+          medicalHistory: [],
+          currentMedications: [],
+          problemReports: [],
+          doctorId: "user-doc-1", // Assign to default doctor for now
+        };
+        mockPatients.push(newPatient);
+      } else if (signupData.role === 'caretaker' && signupData.patientId) {
+          const patientIndex = mockPatients.findIndex(p => p.id === signupData.patientId);
+          if (patientIndex > -1) {
+              mockPatients[patientIndex].caretakerId = newUser.id;
+          } else {
+              return { success: false, error: "Selected patient not found." };
+          }
+      }
+
+      return { success: true, user: newUser };
+    },
+    []
+  );
+
   const logout = useCallback(() => {
     try {
-       localStorage.removeItem("userRole");
-       setUser(null);
+      localStorage.removeItem("user");
+      setUser(null);
     } catch (error) {
-        console.error("Failed to access localStorage", error);
+      console.error("Failed to access localStorage", error);
     }
   }, []);
 
-  return { user, loading, login, logout };
+  return { user, loading, login, signup, logout };
 }
