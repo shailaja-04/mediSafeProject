@@ -90,6 +90,7 @@ export function SignupForm() {
       name: "",
       email: "",
       password: "",
+      age: undefined,
     },
   });
 
@@ -236,7 +237,7 @@ export function SignupForm() {
                         <FormItem>
                         <FormLabel>Age</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="Enter your age" {...field} onChange={event => field.onChange(+event.target.value)} />
+                            <Input type="number" placeholder="Enter your age" {...field} value={field.value ?? ''} onChange={event => field.onChange(+event.target.value)} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
