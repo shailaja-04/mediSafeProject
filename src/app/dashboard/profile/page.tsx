@@ -162,7 +162,7 @@ export default function ProfilePage() {
             <div className="flex items-start gap-6">
                 <div className="relative">
                     <Avatar className="h-24 w-24 border-2 border-primary">
-                        <AvatarImage src={formData.avatar} alt={formData.name} data-ai-hint="person" />
+                        <AvatarImage src={formData.avatar || undefined} alt={formData.name} data-ai-hint="person" />
                         <AvatarFallback className="text-3xl">
                         {formData.name.charAt(0)}
                         </AvatarFallback>
