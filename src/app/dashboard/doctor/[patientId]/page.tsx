@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useParams } from 'next/navigation';
@@ -10,10 +11,11 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, HeartHandshake } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Mail, Phone } from 'lucide-react';
 import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { useAuth } from "@/hooks/use-auth";
+import type { CaretakerDetails } from '@/lib/types';
 
 export default function DoctorPatientDetailPage() {
   const params = useParams();
@@ -30,6 +32,7 @@ export default function DoctorPatientDetailPage() {
   }
 
   const caretaker = users.find(u => u.id === patient.caretakerId);
+  const caretakerDetails = caretaker?.details as CaretakerDetails | undefined;
 
   const healthRecordsString = `
     Age: ${patient.age}
@@ -60,9 +63,18 @@ export default function DoctorPatientDetailPage() {
                   Assigned Caretaker
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-3">
                 <p className="font-semibold">{caretaker.name}</p>
-                <p className="text-sm text-muted-foreground">{caretaker.email}</p>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Mail className="h-4 w-4" />
+                    <span>{caretaker.email}</span>
+                </div>
+                 {caretakerDetails?.phone && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Phone className="h-4 w-4" />
+                        <span>{caretakerDetails.phone}</span>
+                    </div>
+                )}
               </CardContent>
             </Card>
           )}
