@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
-import { notifications } from "@/lib/mock-data";
+import { notifications, patients } from "@/lib/mock-data";
+import { MessageCenterPanel } from "@/components/dashboard/message-center-panel";
 
 
 export default function DashboardLayout({
@@ -44,10 +45,17 @@ export default function DashboardLayout({
         <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
           <Logo />
           <div className="flex flex-1 items-center justify-end space-x-2">
-             <Button variant="ghost" size="icon">
-                <MessageSquare className="h-5 w-5" />
-                <span className="sr-only">Messages</span>
-             </Button>
+             <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <MessageSquare className="h-5 w-5" />
+                    <span className="sr-only">Messages</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-96" align="end">
+                <MessageCenterPanel currentUser={user} patients={patients} />
+              </PopoverContent>
+            </Popover>
              <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
