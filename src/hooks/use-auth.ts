@@ -33,10 +33,10 @@ export function useAuth() {
     }
   }, []);
 
-  const login = useCallback((email: string, password: string): User | null => {
+  const login = useCallback((email: string, password: string, role: UserRole): User | null => {
     // In a real app, you'd verify the password hash
     const userToLogin = mockUsers.find(
-      (u) => u.email === email && u.password === password
+      (u) => u.email === email && u.password === password && u.role === role
     );
     if (userToLogin) {
       try {
@@ -72,6 +72,7 @@ export function useAuth() {
         const newPatient: Patient = {
           id: `patient-${Date.now()}`,
           name: newUser.name,
+          email: newUser.email,
           age: 0, // Should be collected in a real form
           gender: 'Other', // Should be collected in a real form
           avatar: newUser.avatar,
@@ -79,6 +80,8 @@ export function useAuth() {
           medicalHistory: [],
           currentMedications: [],
           problemReports: [],
+          prescriptions: [],
+          conversation: [],
           doctorId: "user-doc-1", // Assign to default doctor for now
         };
         mockPatients.push(newPatient);

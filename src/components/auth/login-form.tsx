@@ -37,6 +37,9 @@ import type { UserRole } from "@/lib/types";
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(1, { message: "Password is required." }),
+  role: z.enum(["doctor", "patient", "caretaker"], {
+    required_error: "You need to select a role.",
+  }),
 });
 
 export function LoginForm() {
@@ -58,11 +61,11 @@ export function LoginForm() {
     setError(null);
     // Simulate API call
     setTimeout(() => {
-      const user = login(values.email, values.password);
+      const user = login(values.email, values.password, values.role);
       if (user) {
         router.push("/dashboard");
       } else {
-        setError("Invalid credentials or user does not exist.");
+        setError("Invalid credentials or user does not exist with that role.");
       }
       setIsLoading(false);
     }, 1000);
@@ -104,6 +107,43 @@ export function LoginForm() {
                   <FormControl>
                     <Input type="password" placeholder="••••••••" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Role</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your role" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="doctor">
+                        <span className="flex items-center gap-2">
+                          <Stethoscope className="h-4 w-4" /> Doctor
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="patient">
+                        <span className="flex items-center gap-2">
+                          <User className="h-4 w-4" /> Patient
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="caretaker">
+                        <span className="flex items-center gap-2">
+                          <HeartHandshake className="h-4 w-4" /> Caretaker
+                        </span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
