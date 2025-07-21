@@ -178,16 +178,27 @@ function VitalChart({
         </div>
       </CardHeader>
       <CardContent className="flex-1">
-        <ChartContainer config={chartConfig} className="h-[100px] w-full">
+        <ChartContainer config={chartConfig} className="h-[120px] w-full">
           {secondaryDataKey ? (
             <LineChart
               accessibilityLayer
               data={data}
-              margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
+              margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="time" hide />
-              <YAxis domain={["dataMin - 10", "dataMax + 10"]} hide />
+              <XAxis 
+                dataKey="time" 
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) => value.slice(0, 3)}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                domain={["dataMin - 10", "dataMax + 10"]}
+              />
               <ChartTooltip
                 cursor={false}
                 content={<ChartTooltipContent indicator="line" />}
@@ -211,11 +222,22 @@ function VitalChart({
             <AreaChart
               accessibilityLayer
               data={renamedData}
-              margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
+              margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="time" hide />
-              <YAxis domain={["dataMin - 10", "dataMax + 10"]} hide />
+               <XAxis 
+                dataKey="time" 
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) => value.slice(0, 3)}
+              />
+              <YAxis 
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                domain={["dataMin - 10", "dataMax + 10"]}
+              />
               <ChartTooltip
                 cursor={false}
                 content={<ChartTooltipContent indicator="line" />}
