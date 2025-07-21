@@ -52,6 +52,13 @@ export interface Prescription {
   prescribedBy: string;
 }
 
+export interface Message {
+  id: string;
+  senderId: string;
+  timestamp: string;
+  text: string;
+}
+
 export interface Patient {
   id:string;
   name: string;
@@ -64,6 +71,7 @@ export interface Patient {
   currentMedications: string[];
   problemReports: ProblemReport[];
   prescriptions: Prescription[];
+  conversation: Message[];
   caretakerId?: string;
   doctorId: string;
 }

@@ -1,4 +1,4 @@
-import type { User, Patient, Notification, VitalHistory, Prescription } from "./types";
+import type { User, Patient, Notification, VitalHistory, Prescription, Message } from "./types";
 
 export const users: User[] = [
   {
@@ -93,6 +93,32 @@ const sadieAdlerVitalsHistory: VitalHistory = {
   ],
 };
 
+const arthurMorganConversation: Message[] = [
+    {
+        id: 'msg-1',
+        senderId: 'user-doc-1',
+        timestamp: '2024-07-30T10:00:00Z',
+        text: "Hello Arthur and John, I've seen the latest report about the cough. I've prescribed Amoxicillin. Please make sure he takes it as directed.",
+    },
+    {
+        id: 'msg-2',
+        senderId: 'user-care-1',
+        timestamp: '2024-07-30T10:05:00Z',
+        text: "Thanks, Dr. Reed. I'll pick it up from the pharmacy this afternoon. How is he doing otherwise?",
+    },
+    {
+        id: 'msg-3',
+        senderId: 'user-pat-1',
+        timestamp: '2024-07-30T10:10:00Z',
+        text: "I'm feeling a bit better today, thank you both. Just a little tired.",
+    },
+     {
+        id: 'msg-4',
+        senderId: 'user-doc-1',
+        timestamp: '2024-07-30T10:15:00Z',
+        text: "That's good to hear, Arthur. The tiredness could be from the cough. Rest up, and John, please keep an eye on his temperature.",
+    },
+];
 
 export const patients: Patient[] = [
   {
@@ -156,7 +182,8 @@ export const patients: Patient[] = [
         notes: 'Take one tablet every 8 hours for 7 days for cough.',
         prescribedBy: 'Dr. Evelyn Reed'
       }
-    ]
+    ],
+    conversation: arthurMorganConversation,
   },
   {
     id: "patient-2",
@@ -178,6 +205,14 @@ export const patients: Patient[] = [
         { id: 'pr-3', reportedBy: 'Sadie Adler', date: '5 hours ago', problem: 'Shortness of breath after a short walk.', status: 'new' },
     ],
     prescriptions: [],
+    conversation: [
+        {
+            id: 'msg-sadie-1',
+            senderId: 'user-doc-1',
+            timestamp: '2024-07-30T14:00:00Z',
+            text: 'Hi Sadie, I saw your report about shortness of breath. Please use your Albuterol inhaler and let me know if it helps. If not, we should schedule a check-up.'
+        }
+    ],
   },
 ];
 

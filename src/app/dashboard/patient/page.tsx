@@ -5,6 +5,7 @@ import { Prescriptions } from "@/components/dashboard/prescriptions";
 import { ProblemReporter } from "@/components/dashboard/problem-reporter";
 import { useAuth } from "@/hooks/use-auth";
 import { patients } from "@/lib/mock-data";
+import { ChatPanel } from "@/components/dashboard/chat-panel";
 
 export default function PatientDashboardPage() {
   const { user } = useAuth();
@@ -36,6 +37,11 @@ export default function PatientDashboardPage() {
          </div>
          <div className="space-y-8">
             <Prescriptions prescriptions={patient.prescriptions} />
+            <ChatPanel 
+              patientId={patient.id} 
+              currentUser={user}
+              conversation={patient.conversation}
+            />
          </div>
       </div>
     </div>

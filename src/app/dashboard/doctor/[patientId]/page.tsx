@@ -1,3 +1,5 @@
+"use client";
+
 import { patients, users } from "@/lib/mock-data";
 import { PatientOverview } from "@/components/dashboard/patient-overview";
 import { HealthVitals } from "@/components/dashboard/health-vitals";
@@ -9,12 +11,15 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, HeartHandshake } from 'lucide-react';
 import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
+import { ChatPanel } from "@/components/dashboard/chat-panel";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function DoctorPatientDetailPage({
   params,
 }: {
   params: { patientId: string };
 }) {
+  const { user } = useAuth();
   const patient = patients.find((p) => p.id === params.patientId);
 
   if (!patient) {
@@ -65,6 +70,12 @@ export default function DoctorPatientDetailPage({
         </div>
         <div className="space-y-8 md:col-span-2">
           <HealthVitals vitalsHistory={patient.vitalsHistory} />
+
+          <ChatPanel 
+            patientId={patient.id} 
+            currentUser={user}
+            conversation={patient.conversation}
+          />
           
           <Card>
             <CardHeader>
