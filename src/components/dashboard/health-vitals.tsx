@@ -23,6 +23,7 @@ import {
   YAxis,
   Line,
   LineChart,
+  Tooltip,
 } from "recharts";
 import { HeartPulse, Droplet, Wind, Gauge, Wifi, Activity, Brain, Waves } from "lucide-react";
 import type { Patient } from "@/lib/types";
