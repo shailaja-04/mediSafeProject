@@ -6,7 +6,7 @@ import { users, patients } from "@/lib/mock-data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save } from "lucide-react";
+import { ArrowLeft, User as UserIcon, Mail, Shield, Edit, Heart, Stethoscope, Briefcase, Clock, Upload, UserCog, Save, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@/lib/types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth();
@@ -76,6 +77,13 @@ export default function ProfilePage() {
   
   const handleUploadClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleRemovePicture = () => {
+    setFormData(prev => {
+        if (!prev) return null;
+        return { ...prev, avatar: "" };
+    });
   };
 
   const handleSaveChanges = () => {
@@ -166,10 +174,34 @@ export default function ProfilePage() {
                         className="hidden"
                         accept="image/*"
                       />
-                     <Button variant="outline" size="icon" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full" onClick={handleUploadClick}>
-                        <Upload className="h-4 w-4" />
-                        <span className="sr-only">Upload new picture</span>
-                    </Button>
+                    {isEditing && (
+                        <div className="absolute -bottom-2 -right-2 flex gap-2">
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-full" onClick={handleUploadClick}>
+                                            <Upload className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Upload new picture</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                             </TooltipProvider>
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="destructive" size="icon" className="h-8 w-8 rounded-full" onClick={handleRemovePicture}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Remove picture</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                             </TooltipProvider>
+                        </div>
+                    )}
                 </div>
               <div className="space-y-1 pt-2">
                 <CardTitle className="text-3xl">{formData.name}</CardTitle>
