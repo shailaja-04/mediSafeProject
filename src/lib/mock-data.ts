@@ -8,6 +8,12 @@ export const users: User[] = [
     password: "password123",
     role: "doctor",
     avatar: "/avatars/doctor-1.png",
+    details: {
+        education: "MD, Stanford University School of Medicine",
+        hospital: "General Hospital",
+        availability: "Mon-Fri, 9 AM - 5 PM",
+        gender: "Female"
+    }
   },
   {
     id: "user-pat-1",

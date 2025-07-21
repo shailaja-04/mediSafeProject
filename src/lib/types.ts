@@ -1,5 +1,12 @@
 export type UserRole = "doctor" | "patient" | "caretaker";
 
+export interface DoctorDetails {
+  education: string;
+  hospital: string;
+  availability: string;
+  gender: "Male" | "Female" | "Other";
+}
+
 export interface User {
   id: string;
   name: string;
@@ -7,6 +14,7 @@ export interface User {
   role: UserRole;
   avatar: string;
   password?: string; // Should be a hash in a real app
+  details?: DoctorDetails; // Doctor-specific details
 }
 
 export interface HealthVital {
