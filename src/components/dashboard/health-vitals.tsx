@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -26,9 +27,6 @@ import {
 import { HeartPulse, Droplet, Wind, Gauge, Wifi, Activity, Brain, Waves } from "lucide-react";
 import type { Patient } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
-import { Button } from "../ui/button";
-import { ChevronDown } from "lucide-react";
 
 const chartConfigBase = {
   value: {
@@ -73,8 +71,6 @@ const ppgConfig = {
 } satisfies ChartConfig;
 
 export function HealthVitals({ vitalsHistory }: { vitalsHistory?: Patient["vitalsHistory"] }) {
-  const [isOpen, setIsOpen] = React.useState(false);
-
   if (!vitalsHistory) {
     return (
       <Card>
@@ -115,7 +111,7 @@ export function HealthVitals({ vitalsHistory }: { vitalsHistory?: Patient["vital
           Live data from patient's wearable sensors.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-6">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <VitalChart
             title="Heart Rate"
@@ -155,42 +151,33 @@ export function HealthVitals({ vitalsHistory }: { vitalsHistory?: Patient["vital
             chartConfig={oxygenSaturationConfig}
           />
         </div>
-        <Collapsible open={isOpen} onOpenChange={setIsOpen} className="mt-6">
-          <CollapsibleTrigger asChild>
-             <Button variant="outline" size="sm" className="w-full">
-                <span className="mr-2">Show Advanced Biosignals</span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-             </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="grid grid-cols-1 gap-6 mt-6">
-               <WaveformChart
-                title="ECG (Electrocardiogram)"
-                Icon={Activity}
-                unit="mV"
-                data={vitalsHistory.ecg}
-                dataKey="ecg"
-                chartConfig={ecgConfig}
-              />
-               <WaveformChart
-                title="EEG (Electroencephalogram)"
-                Icon={Brain}
-                unit="µV"
-                data={vitalsHistory.eeg}
-                dataKey="eeg"
-                chartConfig={eegConfig}
-              />
-               <WaveformChart
-                title="PPG (Photoplethysmogram)"
-                Icon={Waves}
-                unit="AU"
-                data={vitalsHistory.ppg}
-                dataKey="ppg"
-                chartConfig={ppgConfig}
-              />
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+
+        <div className="grid grid-cols-1 gap-6">
+           <WaveformChart
+            title="ECG (Electrocardiogram)"
+            Icon={Activity}
+            unit="mV"
+            data={vitalsHistory.ecg}
+            dataKey="ecg"
+            chartConfig={ecgConfig}
+          />
+           <WaveformChart
+            title="EEG (Electroencephalogram)"
+            Icon={Brain}
+            unit="µV"
+            data={vitalsHistory.eeg}
+            dataKey="eeg"
+            chartConfig={eegConfig}
+          />
+           <WaveformChart
+            title="PPG (Photoplethysmogram)"
+            Icon={Waves}
+            unit="AU"
+            data={vitalsHistory.ppg}
+            dataKey="ppg"
+            chartConfig={ppgConfig}
+          />
+        </div>
       </CardContent>
     </Card>
   );
