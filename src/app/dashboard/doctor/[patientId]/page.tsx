@@ -67,15 +67,14 @@ export default function DoctorPatientDetailPage({
               </CardContent>
             </Card>
           )}
-        </div>
-        <div className="space-y-8 md:col-span-2">
-          <HealthVitals vitalsHistory={patient.vitalsHistory} />
-
-          <ChatPanel 
+           <ChatPanel 
             patientId={patient.id} 
             currentUser={user}
             conversation={patient.conversation}
           />
+        </div>
+        <div className="space-y-8 md:col-span-2">
+          <HealthVitals vitalsHistory={patient.vitalsHistory} />
           
           <Card>
             <CardHeader>
