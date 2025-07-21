@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/logo";
 import { UserNav } from "@/components/dashboard/user-nav";
-import { Loader2, Bell } from "lucide-react";
+import { Loader2, Bell, MessageSquare } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -43,7 +43,11 @@ export default function DashboardLayout({
       <header className="sticky top-0 z-40 w-full border-b bg-card">
         <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
           <Logo />
-          <div className="flex flex-1 items-center justify-end space-x-4">
+          <div className="flex flex-1 items-center justify-end space-x-2">
+             <Button variant="ghost" size="icon">
+                <MessageSquare className="h-5 w-5" />
+                <span className="sr-only">Messages</span>
+             </Button>
              <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
