@@ -105,5 +105,21 @@ export function useAuth() {
     }
   }, []);
 
-  return { user, loading, login, signup, logout };
+  const updateUser = useCallback((updatedUser: User) => {
+    try {
+        // Update user in our "database"
+        const userIndex = mockUsers.findIndex(u => u.id === updatedUser.id);
+        if (userIndex > -1) {
+            mockUsers[userIndex] = updatedUser;
+        }
+
+        // Update state and localStorage
+        setUser(updatedUser);
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+    } catch (error) {
+        console.error("Failed to update user", error);
+    }
+  }, []);
+
+  return { user, loading, login, signup, logout, updateUser };
 }

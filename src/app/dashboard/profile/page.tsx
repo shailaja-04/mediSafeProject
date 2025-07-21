@@ -13,19 +13,23 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import type { User } from "@/lib/types";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = React.useState(false);
-  // In a real app, form state would be managed more robustly (e.g., with react-hook-form)
-  const [formData, setFormData] = React.useState(user);
+  // Separate state for form data to avoid mutating the original user object directly
+  const [formData, setFormData] = React.useState<User | null>(null);
   const { toast } = useToast();
 
   React.useEffect(() => {
-    setFormData(user);
+    // Initialize form data when user object is available or changes
+    if (user) {
+      setFormData(JSON.parse(JSON.stringify(user))); // Deep copy
+    }
   }, [user]);
 
-  if (!user) {
+  if (!user || !formData) {
     return null; // Or a loading state
   }
   
@@ -41,30 +45,38 @@ export default function ProfilePage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    if (name.startsWith('details.')) {
-        const detailKey = name.split('.')[1];
-        setFormData(prev => ({
-            ...prev!,
-            details: {
-                ...prev!.details!,
-                [detailKey]: value,
+    setFormData(prev => {
+        if (!prev) return null;
+        const newFormData = { ...prev };
+        const keys = name.split('.');
+        if (keys.length > 1) {
+            let current: any = newFormData;
+            for (let i = 0; i < keys.length - 1; i++) {
+                current = current[keys[i]];
             }
-        }));
-    } else {
-        setFormData(prev => ({ ...prev!, [name]: value }));
-    }
+            current[keys[keys.length - 1]] = value;
+        } else {
+            (newFormData as any)[name] = value;
+        }
+        return newFormData;
+    });
   };
 
   const handleSaveChanges = () => {
-    // In a real app, you would call an API to save the data.
-    console.log("Saving data:", formData);
-    // Here you would also update the user in your auth context/global state
-    toast({
-        title: "Profile Updated",
-        description: "Your changes have been saved successfully.",
-    });
-    setIsEditing(false);
+    if (formData) {
+        updateUser(formData);
+        toast({
+            title: "Profile Updated",
+            description: "Your changes have been saved successfully.",
+        });
+        setIsEditing(false);
+    }
   };
+  
+  const handleCancel = () => {
+    setFormData(JSON.parse(JSON.stringify(user))); // Reset to original user data
+    setIsEditing(false);
+  }
 
   const renderDoctorDetails = () => (
     <>
@@ -72,16 +84,16 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Professional Information</h3>
         <InfoItem icon={UserIcon} label="Gender" value={user.details?.gender} isEditing={isEditing}>
-           <Input name="details.gender" value={formData?.details?.gender} onChange={handleInputChange} />
+           <Input name="details.gender" value={formData.details?.gender} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Stethoscope} label="Education" value={user.details?.education} isEditing={isEditing}>
-            <Input name="details.education" value={formData?.details?.education} onChange={handleInputChange} />
+            <Input name="details.education" value={formData.details?.education} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Briefcase} label="Current Hospital" value={user.details?.hospital} isEditing={isEditing}>
-            <Input name="details.hospital" value={formData?.details?.hospital} onChange={handleInputChange} />
+            <Input name="details.hospital" value={formData.details?.hospital} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Clock} label="Availability" value={user.details?.availability} isEditing={isEditing}>
-            <Input name="details.availability" value={formData?.details?.availability} onChange={handleInputChange} />
+            <Input name="details.availability" value={formData.details?.availability} onChange={handleInputChange} />
         </InfoItem>
       </div>
     </>
@@ -141,7 +153,7 @@ export default function ProfilePage() {
           <CardContent className="space-y-6 pt-4">
             <div className="space-y-4">
               <InfoItem icon={UserIcon} label="Full Name" value={user.name} isEditing={isEditing}>
-                 <Input name="name" value={formData?.name} onChange={handleInputChange} />
+                 <Input name="name" value={formData.name} onChange={handleInputChange} />
               </InfoItem>
               <InfoItem icon={Mail} label="Email Address" value={user.email} />
               <InfoItem icon={Shield} label="Role">
@@ -156,7 +168,7 @@ export default function ProfilePage() {
              <div className="flex justify-end pt-4 border-t mt-6 gap-2">
                 {isEditing ? (
                     <>
-                        <Button variant="outline" onClick={() => setIsEditing(false)}>
+                        <Button variant="outline" onClick={handleCancel}>
                             Cancel
                         </Button>
                         <Button onClick={handleSaveChanges}>
