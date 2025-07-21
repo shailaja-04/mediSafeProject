@@ -77,7 +77,7 @@ export default function ProfilePage() {
         if (!prev) return null;
         return {
             ...prev,
-            [name]: value,
+            [name]: value === 'none' ? undefined : value,
         };
     });
   };
@@ -228,7 +228,7 @@ export default function ProfilePage() {
                     <SelectValue placeholder="Select a caretaker" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                     {availableCaretakers.map(ct => (
                         <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
                     ))}
@@ -421,5 +421,7 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
         </div>
     )
 }
+
+    
 
     
