@@ -14,9 +14,10 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { User, Patient, DoctorDetails, CaretakerDetails } from "@/lib/types";
+import type { User, Patient, DoctorDetails, CaretakerDetails, Gender } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function ProfilePage() {
   const { user, updateUser, updatePatient } = useAuth();
@@ -54,13 +55,9 @@ export default function ProfilePage() {
         if (!prev) return null;
         const newFormData = { ...prev };
         const keys = name.split('.');
-        if (keys.length > 1) {
-            let current: any = newFormData;
-            if (!current[keys[0]]) {
-              current[keys[0]] = {}; // Initialize details object if it doesn't exist
-            }
-            current = current[keys[0]];
-
+        if (keys.length > 1 && keys[0] === 'details') {
+            let current: any = newFormData.details || {};
+            newFormData.details = current;
             for (let i = 1; i < keys.length - 1; i++) {
                 if (!current[keys[i]]) {
                   current[keys[i]] = {};
@@ -72,6 +69,16 @@ export default function ProfilePage() {
             (newFormData as any)[name] = value;
         }
         return newFormData;
+    });
+  };
+
+  const handleSelectChange = (name: string) => (value: string) => {
+     setFormData(prev => {
+        if (!prev) return null;
+        return {
+            ...prev,
+            [name]: value,
+        };
     });
   };
 
@@ -153,7 +160,18 @@ export default function ProfilePage() {
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Professional Information</h3>
-        <InfoItem icon={UserIcon} label="Gender" value={formData.gender} />
+        <InfoItem icon={UserIcon} label="Gender" value={formData.gender} isEditing={isEditing}>
+            <Select onValueChange={handleSelectChange('gender')} defaultValue={formData.gender}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+            </Select>
+        </InfoItem>
         <InfoItem icon={Stethoscope} label="Education" value={doctorDetails?.education} isEditing={isEditing}>
             <Input name="details.education" value={doctorDetails?.education || ''} onChange={handleInputChange} />
         </InfoItem>
@@ -169,6 +187,22 @@ export default function ProfilePage() {
 
   const renderPatientDetails = () => (
      <>
+      <Separator className="my-6" />
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold">General Information</h3>
+         <InfoItem icon={UserIcon} label="Gender" value={formData.gender} isEditing={isEditing}>
+            <Select onValueChange={handleSelectChange('gender')} defaultValue={formData.gender}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+            </Select>
+        </InfoItem>
+      </div>
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Care Team</h3>
@@ -206,6 +240,22 @@ export default function ProfilePage() {
 
   const renderCaretakerDetails = () => (
     <>
+      <Separator className="my-6" />
+       <div className="space-y-4">
+        <h3 className="text-lg font-semibold">Personal Information</h3>
+         <InfoItem icon={UserIcon} label="Gender" value={formData.gender} isEditing={isEditing}>
+            <Select onValueChange={handleSelectChange('gender')} defaultValue={formData.gender}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+            </Select>
+        </InfoItem>
+       </div>
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Caretaker Information</h3>
@@ -344,3 +394,5 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
         </div>
     )
 }
+
+    
