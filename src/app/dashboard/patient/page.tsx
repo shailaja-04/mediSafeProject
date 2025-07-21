@@ -1,0 +1,37 @@
+"use client";
+
+import { HealthVitals } from "@/components/dashboard/health-vitals";
+import { ProblemReporter } from "@/components/dashboard/problem-reporter";
+import { useAuth } from "@/hooks/use-auth";
+import { patients } from "@/lib/mock-data";
+
+export default function PatientDashboardPage() {
+  const { user } = useAuth();
+  // In a real app, you would fetch patient data based on the logged-in user's ID.
+  const patient = patients.find((p) => p.name === user?.name);
+
+  if (!patient) {
+    return (
+      <div className="container mx-auto py-10 text-center">
+        Could not load patient data.
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-10">
+      <div className="space-y-4">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Welcome, {patient.name}
+        </h1>
+        <p className="text-muted-foreground">
+          Here is your current health overview.
+        </p>
+      </div>
+      <div className="mt-8 space-y-8">
+        <HealthVitals vitals={patient.vitals} />
+        <ProblemReporter />
+      </div>
+    </div>
+  );
+}
