@@ -29,7 +29,7 @@ export default function PatientDashboardPage() {
         </p>
       </div>
       <div className="mt-8 space-y-8">
-        <HealthVitals vitals={patient.vitals} />
+        <HealthVitals vitalsHistory={patient.vitalsHistory} />
         <ProblemReporter />
       </div>
     </div>

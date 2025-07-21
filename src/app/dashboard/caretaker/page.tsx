@@ -36,7 +36,7 @@ export default function CaretakerDashboardPage() {
           <PatientOverview patient={patient} />
         </div>
         <div className="space-y-8 md:col-span-2">
-          <HealthVitals vitals={patient.vitals} />
+          <HealthVitals vitalsHistory={patient.vitalsHistory} />
           <NotificationsPanel notifications={notifications} />
           <ProblemReporter />
         </div>

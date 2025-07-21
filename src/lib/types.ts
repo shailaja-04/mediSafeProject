@@ -31,6 +31,20 @@ export interface Notification {
   read: boolean;
 }
 
+export interface VitalHistoryDataPoint {
+  time: string; // e.g., "10:00 AM"
+  value: number;
+}
+
+export interface VitalHistory {
+  heartRate: VitalHistoryDataPoint[];
+  bloodPressureSystolic: VitalHistoryDataPoint[];
+  bloodPressureDiastolic: VitalHistoryDataPoint[];
+  bloodGlucose: VitalHistoryDataPoint[];
+  oxygenSaturation: VitalHistoryDataPoint[];
+}
+
+
 export interface Patient {
   id: string;
   name: string;
@@ -38,6 +52,7 @@ export interface Patient {
   gender: "Male" | "Female" | "Other";
   avatar: string;
   vitals: HealthVital[];
+  vitalsHistory?: VitalHistory;
   medicalHistory: string[];
   currentMedications: string[];
   problemReports: ProblemReport[];

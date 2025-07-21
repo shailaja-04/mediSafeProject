@@ -63,7 +63,7 @@ export default function DoctorPatientDetailPage({
           )}
         </div>
         <div className="space-y-8 md:col-span-2">
-          <HealthVitals vitals={patient.vitals} />
+          <HealthVitals vitalsHistory={patient.vitalsHistory} />
           
           <Card>
             <CardHeader>

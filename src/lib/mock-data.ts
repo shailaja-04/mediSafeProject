@@ -1,4 +1,4 @@
-import type { User, Patient, Notification } from "./types";
+import type { User, Patient, Notification, VitalHistory } from "./types";
 
 export const users: User[] = [
   {
@@ -26,6 +26,73 @@ export const users: User[] = [
     avatar: "/avatars/caretaker-1.png",
   },
 ];
+
+const arthurMorganVitalsHistory: VitalHistory = {
+  heartRate: [
+    { time: '12 AM', value: 72 }, { time: '3 AM', value: 70 },
+    { time: '6 AM', value: 75 }, { time: '9 AM', value: 78 },
+    { time: '12 PM', value: 80 }, { time: '3 PM', value: 77 },
+    { time: '6 PM', value: 75 },
+  ],
+  bloodPressureSystolic: [
+    { time: '12 AM', value: 128 }, { time: '3 AM', value: 125 },
+    { time: '6 AM', value: 130 }, { time: '9 AM', value: 132 },
+    { time: '12 PM', value: 135 }, { time: '3 PM', value: 133 },
+    { time: '6 PM', value: 130 },
+  ],
+  bloodPressureDiastolic: [
+    { time: '12 AM', value: 82 }, { time: '3 AM', value: 80 },
+    { time: '6 AM', value: 85 }, { time: '9 AM', value: 86 },
+    { time: '12 PM', value: 88 }, { time: '3 PM', value: 87 },
+    { time: '6 PM', value: 85 },
+  ],
+  bloodGlucose: [
+    { time: '12 AM', value: 105 }, { time: '3 AM', value: 102 },
+    { time: '6 AM', value: 110 }, { time: '9 AM', value: 115 },
+    { time: '12 PM', value: 120 }, { time: '3 PM', value: 112 },
+    { time: '6 PM', value: 110 },
+  ],
+  oxygenSaturation: [
+    { time: '12 AM', value: 98 }, { time: '3 AM', value: 98 },
+    { time: '6 AM', value: 97 }, { time: '9 AM', value: 98 },
+    { time: '12 PM', value: 99 }, { time: '3 PM', value: 98 },
+    { time: '6 PM', value: 98 },
+  ],
+};
+
+const sadieAdlerVitalsHistory: VitalHistory = {
+  heartRate: [
+    { time: '12 AM', value: 65 }, { time: '3 AM', value: 64 },
+    { time: '6 AM', value: 66 }, { time: '9 AM', value: 68 },
+    { time: '12 PM', value: 70 }, { time: '3 PM', value: 69 },
+    { time: '6 PM', value: 68 },
+  ],
+  bloodPressureSystolic: [
+    { time: '12 AM', value: 118 }, { time: '3 AM', value: 117 },
+    { time: '6 AM', value: 119 }, { time: '9 AM', value: 120 },
+    { time: '12 PM', value: 122 }, { time: '3 PM', value: 121 },
+    { time: '6 PM', value: 120 },
+  ],
+  bloodPressureDiastolic: [
+    { time: '12 AM', value: 76 }, { time: '3 AM', value: 75 },
+    { time: '6 AM', value: 77 }, { time: '9 AM', value: 78 },
+    { time: '12 PM', value: 80 }, { time: '3 PM', value: 79 },
+    { time: '6 PM', value: 78 },
+  ],
+  bloodGlucose: [
+    { time: '12 AM', value: 92 }, { time: '3 AM', value: 90 },
+    { time: '6 AM', value: 94 }, { time: '9 AM', value: 96 },
+    { time: '12 PM', value: 100 }, { time: '3 PM', value: 97 },
+    { time: '6 PM', value: 95 },
+  ],
+  oxygenSaturation: [
+    { time: '12 AM', value: 99 }, { time: '3 AM', value: 99 },
+    { time: '6 AM', value: 98 }, { time: '9 AM', value: 99 },
+    { time: '12 PM', value: 99 }, { time: '3 PM', value: 99 },
+    { time: '6 PM', value: 99 },
+  ],
+};
+
 
 export const patients: Patient[] = [
   {
@@ -62,6 +129,7 @@ export const patients: Patient[] = [
         trend: "stable",
       },
     ],
+    vitalsHistory: arthurMorganVitalsHistory,
     medicalHistory: ["Hypertension (diagnosed 2015)", "Type 2 Diabetes (diagnosed 2018)"],
     currentMedications: ["Lisinopril 10mg", "Metformin 500mg"],
     problemReports: [
@@ -94,6 +162,7 @@ export const patients: Patient[] = [
         { label: 'Blood Glucose', value: '95', unit: 'mg/dL', trend: 'stable' },
         { label: 'Oxygen Sat.', value: '99', unit: '%', trend: 'stable' },
     ],
+    vitalsHistory: sadieAdlerVitalsHistory,
     medicalHistory: ['Asthma (diagnosed childhood)'],
     currentMedications: ['Albuterol Inhaler (as needed)'],
     problemReports: [
