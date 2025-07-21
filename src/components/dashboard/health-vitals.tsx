@@ -23,7 +23,7 @@ import {
   Line,
   LineChart,
 } from "recharts";
-import { HeartPulse, Droplet, Wind, Gauge } from "lucide-react";
+import { HeartPulse, Droplet, Wind, Gauge, Wifi } from "lucide-react";
 import type { Patient } from "@/lib/types";
 
 const chartConfigBase = {
@@ -89,8 +89,9 @@ export function HealthVitals({ vitalsHistory }: { vitalsHistory?: Patient["vital
     <Card>
       <CardHeader>
         <CardTitle>Health Vitals</CardTitle>
-        <CardDescription>
-          Showing recent trends for key health metrics.
+        <CardDescription className="flex items-center gap-2">
+          <Wifi className="h-4 w-4 animate-pulse text-primary" />
+          Live data from patient's wearable sensors.
         </CardDescription>
       </CardHeader>
       <CardContent>
