@@ -97,6 +97,6 @@ export interface Patient {
   problemReports: ProblemReport[];
   prescriptions: Prescription[];
   conversation: Message[];
-  caretakerId?: string;
+  caretakerId?: string | undefined;
   doctorId: string;
 }

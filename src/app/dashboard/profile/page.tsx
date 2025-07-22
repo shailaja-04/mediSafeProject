@@ -39,6 +39,8 @@ export default function ProfilePage() {
            if (patientData.caretakerId) {
             const caretakerData = users.find(u => u.id === patientData.caretakerId);
             setCaretakerFormData(caretakerData ? JSON.parse(JSON.stringify(caretakerData)) : null);
+          } else {
+            setCaretakerFormData(null);
           }
         }
       }
@@ -52,8 +54,28 @@ export default function ProfilePage() {
     : null;
 
   const assignedDoctor = patientData ? users.find(u => u.id === patientData.doctorId) : null;
-  const assignedCaretaker = patientData?.caretakerId ? users.find(u => u.id === patientData.caretakerId) : null;
+  
+  // Use state for assigned caretaker to reflect changes immediately
+  const [assignedCaretaker, setAssignedCaretaker] = React.useState<User | null | undefined>(() => {
+    if (patientData?.caretakerId) {
+        return users.find(u => u.id === patientData.caretakerId);
+    }
+    return null;
+  });
+
   const assignedPatient = user?.role === 'caretaker' ? patients.find(p => p.caretakerId === user.id) : null;
+  
+  React.useEffect(() => {
+    if (patientFormData?.caretakerId) {
+        const caretakerUser = users.find(u => u.id === patientFormData.caretakerId);
+        setAssignedCaretaker(caretakerUser);
+        setCaretakerFormData(caretakerUser ? JSON.parse(JSON.stringify(caretakerUser)) : null);
+    } else {
+        setAssignedCaretaker(null);
+        setCaretakerFormData(null);
+    }
+  }, [patientFormData?.caretakerId]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -186,6 +208,8 @@ export default function ProfilePage() {
            if (patientData.caretakerId) {
             const caretakerData = users.find(u => u.id === patientData.caretakerId);
             setCaretakerFormData(caretakerData ? JSON.parse(JSON.stringify(caretakerData)) : null);
+          } else {
+             setCaretakerFormData(null);
           }
         }
       }
@@ -200,6 +224,7 @@ export default function ProfilePage() {
   const doctorDetails = formData.details as DoctorDetails;
   const caretakerDetails = formData.details as CaretakerDetails;
   const patientDetails = formData.details as PatientDetails;
+  const currentCaretakerDetails = caretakerFormData?.details as CaretakerDetails | undefined;
   const assignedCaretakerDetails = assignedCaretaker?.details as CaretakerDetails | undefined;
 
 
@@ -266,22 +291,50 @@ export default function ProfilePage() {
       <Separator className="my-6" />
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Care Team</h3>
-        {assignedDoctor && <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor.name} />}
-        {assignedCaretaker ? (
-             <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
-                <h4 className="font-semibold text-md mb-2 flex items-center gap-2">
-                    <Heart className="h-5 w-5 text-primary" />
-                    Assigned Caretaker
-                </h4>
-                <Separator />
-                <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
-                <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
-                <InfoItem icon={Phone} label="Phone" value={assignedCaretakerDetails?.phone} />
-                <InfoItem icon={UserCog} label="Relationship" value={assignedCaretakerDetails?.relationship} />
-            </div>
-        ) : (
-             <InfoItem icon={Heart} label="Assigned Caretaker" value={'Not Assigned'} />
-        )}
+        <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor?.name} />
+         <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+            <h4 className="font-semibold text-md mb-2 flex items-center gap-2">
+                <Heart className="h-5 w-5 text-primary" />
+                Assigned Caretaker
+            </h4>
+            <Separator />
+            {isEditing ? (
+                 <InfoItem icon={UserIcon} label="Assign Caretaker">
+                    <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
+                         <SelectTrigger>
+                            <SelectValue placeholder="Select a caretaker" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="none">None</SelectItem>
+                            {availableCaretakers.map(ct => (
+                                <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </InfoItem>
+            ) : (
+                assignedCaretaker ? (
+                   <>
+                     <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
+                     <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
+                   </>
+                ) : (
+                    <p className="text-sm text-muted-foreground p-2">No caretaker assigned.</p>
+                )
+            )}
+           
+            {assignedCaretaker && caretakerFormData && (
+                <>
+                    <InfoItem icon={Phone} label="Phone" value={currentCaretakerDetails?.phone} isEditing={isEditing}>
+                        <Input name="details.phone" value={currentCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} />
+                    </InfoItem>
+                    <InfoItem icon={UserCog} label="Relationship" value={currentCaretakerDetails?.relationship} isEditing={isEditing}>
+                        <Input name="details.relationship" value={currentCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} />
+                    </InfoItem>
+                </>
+            )}
+
+        </div>
       </div>
       {patientFormData && (
         <>
@@ -459,7 +512,7 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
             <p className="text-sm text-muted-foreground">{label}</p>
             {isEditing && isEditable ? (
                 <div className="mt-1">{children}</div>
-            ) : value ? (
+            ) : value || value === '' ? (
                 <p className="font-medium">{value}</p>
             ) : (
                  children
@@ -469,5 +522,3 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
     )
 }
 
-
-    
