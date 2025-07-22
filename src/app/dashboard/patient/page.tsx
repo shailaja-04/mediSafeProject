@@ -54,7 +54,7 @@ export default function PatientDashboardPage() {
     <div className="container mx-auto py-10">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">
-          Patient Dashboard
+          {patient.name}'s Dashboard
         </h1>
         <p className="text-muted-foreground">
           Welcome, {patient.name}. Here is your current health overview.
