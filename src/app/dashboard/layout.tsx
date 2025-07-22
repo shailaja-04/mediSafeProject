@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/logo";
 import { UserNav } from "@/components/dashboard/user-nav";
-import { Loader2, Bell, MessageSquare } from "lucide-react";
+import { Loader2, Bell, MessageSquare, Search } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -13,9 +13,13 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { NotificationsPanel } from "@/components/dashboard/notifications-panel";
-import { notifications as initialNotifications, patients as initialPatients } from "@/lib/mock-data";
+import { notifications as initialNotifications, patients as initialPatients, users as initialUsers } from "@/lib/mock-data";
 import { MessageCenterPanel } from "@/components/dashboard/message-center-panel";
-import type { Notification, Patient } from "@/lib/types";
+import type { Notification, Patient, User } from "@/lib/types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { DoctorSearch } from "@/components/dashboard/doctor-search";
+import { ChatPanel } from "@/components/dashboard/chat-panel";
+import { DoctorProfile } from "@/components/dashboard/doctor-profile";
 
 
 export default function DashboardLayout({
@@ -27,6 +31,12 @@ export default function DashboardLayout({
   const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [patients, setPatients] = useState<Patient[]>(initialPatients);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [selectedDoctor, setSelectedDoctor] = useState<User | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  
+  const doctors = initialUsers.filter(u => u.role === 'doctor');
+
 
   useEffect(() => {
     if (!loading && !user) {
@@ -43,7 +53,7 @@ export default function DashboardLayout({
         if (updatedPatients) {
           setPatients(JSON.parse(updatedPatients));
         }
-      } catch (error) {
+      } catch (error) => {
         console.error("Failed to update patient state from localStorage", error);
       }
     };
@@ -67,9 +77,10 @@ export default function DashboardLayout({
   }
   
   const unreadMessagesCount = patients.reduce((count, patient) => {
-    return count + patient.conversation.filter(m => !m.read && m.senderId !== user.id).length;
+    const patientConversation = patient.conversation || [];
+    return count + patientConversation.filter(m => !m.read && m.senderId !== user.id).length;
   }, 0);
-
+  
   const unreadNotificationsCount = notifications.filter(n => !n.read).length;
 
   const handleMarkNotificationsRead = () => {
@@ -79,12 +90,32 @@ export default function DashboardLayout({
     }
   };
 
+  const handleSelectDoctor = (doctor: User) => {
+    setSelectedDoctor(doctor);
+    setIsSearchOpen(false);
+  };
+  
+  const handleCloseProfile = () => {
+    setSelectedDoctor(null);
+  }
+
+  const handleMessageDoctor = () => {
+    if (selectedDoctor) {
+      setIsChatOpen(true);
+    }
+  }
+
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 z-40 w-full border-b bg-card">
         <div className="container flex h-16 items-center space-x-4 sm:justify-between sm:space-x-0">
           <Logo />
           <div className="flex flex-1 items-center justify-end space-x-2">
+            <Button variant="ghost" size="icon" onClick={() => setIsSearchOpen(true)}>
+                <Search className="h-5 w-5" />
+                <span className="sr-only">Search Doctors</span>
+            </Button>
              <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
@@ -102,7 +133,7 @@ export default function DashboardLayout({
                 <MessageCenterPanel currentUser={user} patients={patients} />
               </PopoverContent>
             </Popover>
-             <Popover onOpenChange={(open) => open && handleMarkNotificationsRead()}>
+             <Popover onOpenChange={(open) => !open && handleMarkNotificationsRead()}>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
                   <Bell className="h-5 w-5" />
@@ -123,6 +154,53 @@ export default function DashboardLayout({
         </div>
       </header>
       <main className="flex-1">{children}</main>
+
+      <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+          <DialogContent className="sm:max-w-[625px]">
+              <DialogHeader>
+                  <DialogTitle>Find a Doctor</DialogTitle>
+                   <DialogDescription>
+                        Search for a doctor by name or specialty.
+                    </DialogDescription>
+              </DialogHeader>
+              <DoctorSearch doctors={doctors} onSelectDoctor={handleSelectDoctor} />
+          </DialogContent>
+      </Dialog>
+      
+       <Dialog open={!!selectedDoctor && !isChatOpen} onOpenChange={(open) => !open && handleCloseProfile()}>
+          <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                  <DialogTitle>Doctor Profile</DialogTitle>
+              </DialogHeader>
+               {selectedDoctor && <DoctorProfile doctor={selectedDoctor} />}
+               <DialogFooter>
+                   <Button variant="outline" onClick={handleCloseProfile}>Close</Button>
+                   <Button onClick={handleMessageDoctor}>
+                       <MessageSquare className="mr-2 h-4 w-4" />
+                       Message
+                   </Button>
+               </DialogFooter>
+          </DialogContent>
+      </Dialog>
+
+      <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+        <DialogContent className="sm:max-w-[600px] h-[700px] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Chat with {selectedDoctor?.name}</DialogTitle>
+            <DialogDescription>
+              Start a new conversation with your selected doctor.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-grow">
+             <ChatPanel 
+                patientId={user?.role === 'patient' ? (patients.find(p => p.email === user.email)?.id || '') : ''}
+                currentUser={user}
+                // In a real app, you'd fetch or start a new conversation thread here
+                conversation={[]} 
+              />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
