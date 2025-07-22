@@ -10,7 +10,11 @@ import { patients, users } from "@/lib/mock-data";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { DoctorList } from "@/components/dashboard/doctor-list";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import type { User } from "@/lib/types";
+import type { User, CaretakerDetails, DoctorDetails } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { HeartHandshake, Mail, Phone, Stethoscope, UserCog } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 
 export default function PatientDashboardPage() {
@@ -34,21 +38,9 @@ export default function PatientDashboardPage() {
   };
   
   const assignedDoctor = users.find(u => u.id === patient.doctorId);
+  const doctorDetails = assignedDoctor?.details as DoctorDetails | undefined;
   const assignedCaretaker = users.find(u => u.id === patient.caretakerId);
-
-  const careTeamConversation = [
-    ...(assignedDoctor ? [{...assignedDoctor, id: assignedDoctor.id}] : []),
-    ...(assignedCaretaker ? [{...assignedCaretaker, id: assignedCaretaker.id}] : []),
-  ];
-
-  const existingConversation = patient.conversation.map(message => {
-    const sender = users.find(u => u.id === message.senderId);
-    return {
-        ...message,
-        sender: sender || null,
-    }
-  });
-
+  const caretakerDetails = assignedCaretaker?.details as CaretakerDetails | undefined;
 
   return (
     <div className="container mx-auto py-10">
@@ -71,6 +63,48 @@ export default function PatientDashboardPage() {
             <ProblemReporter />
          </div>
          <div className="space-y-8 md:col-span-1">
+            <Card>
+                <CardHeader>
+                    <CardTitle>My Care Team</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {assignedDoctor && (
+                        <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-3">
+                                <Stethoscope className="h-5 w-5 text-primary" />
+                                Assigned Doctor
+                            </h3>
+                            <div className="flex items-center gap-4">
+                                <Avatar>
+                                    <AvatarImage src={assignedDoctor.avatar} />
+                                    <AvatarFallback>{assignedDoctor.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <p className="font-semibold">{assignedDoctor.name}</p>
+                                    <p className="text-sm text-muted-foreground">{doctorDetails?.education}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                     <Separator />
+                    {assignedCaretaker && caretakerDetails ? (
+                         <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-3">
+                                <HeartHandshake className="h-5 w-5 text-primary" />
+                                Assigned Caretaker
+                            </h3>
+                            <div className="space-y-3">
+                                <InfoItem icon={User} label="Name" value={assignedCaretaker.name} />
+                                <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
+                                <InfoItem icon={Phone} label="Phone" value={caretakerDetails.phone} />
+                                <InfoItem icon={UserCog} label="Relationship" value={caretakerDetails.relationship} />
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center">No caretaker assigned.</p>
+                    )}
+                </CardContent>
+            </Card>
             <Prescriptions prescriptions={patient.prescriptions} />
             <DoctorList doctors={doctors} onMessage={handleMessageDoctor} />
          </div>
@@ -97,4 +131,17 @@ export default function PatientDashboardPage() {
 
     </div>
   );
+}
+
+
+function InfoItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string }) {
+    return (
+        <div className="flex items-center gap-3">
+            <Icon className="h-4 w-4 text-muted-foreground" />
+            <div className="w-full">
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="font-medium text-sm">{value || 'N/A'}</p>
+            </div>
+        </div>
+    )
 }

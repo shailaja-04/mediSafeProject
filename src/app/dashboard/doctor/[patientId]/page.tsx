@@ -11,11 +11,11 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, HeartHandshake, Mail, Phone, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Mail, Phone, User, UserCog, UserPlus, Users } from 'lucide-react';
 import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { useAuth } from "@/hooks/use-auth";
-import type { CaretakerDetails, Patient, User } from '@/lib/types';
+import type { CaretakerDetails, Patient } from '@/lib/types';
 import * as React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -109,12 +109,12 @@ export default function DoctorPatientDetailPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {caretaker && caretakerDetails ? (
-                    <>
-                       <InfoItem icon={UserPlus} label="Name" value={caretaker.name} />
+                    <div className="space-y-4">
+                       <InfoItem icon={User} label="Name" value={caretaker.name} />
                        <InfoItem icon={Mail} label="Email" value={caretaker.email} />
                        <InfoItem icon={Phone} label="Phone" value={caretakerDetails.phone} />
-                       <InfoItem icon={Users} label="Relationship" value={caretakerDetails.relationship} />
-                    </>
+                       <InfoItem icon={UserCog} label="Relationship" value={caretakerDetails.relationship} />
+                    </div>
                 ) : (
                     <p className="text-sm text-muted-foreground p-4 text-center">No caretaker assigned.</p>
                 )}
@@ -203,9 +203,9 @@ export default function DoctorPatientDetailPage() {
 
 function InfoItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string }) {
     return (
-        <div className="flex items-center gap-3">
-            <Icon className="h-4 w-4 text-muted-foreground" />
-            <div className="w-full">
+        <div className="flex items-start gap-3">
+            <Icon className="h-4 w-4 text-muted-foreground mt-1" />
+            <div>
                 <p className="text-xs text-muted-foreground">{label}</p>
                 <p className="font-medium text-sm">{value || 'N/A'}</p>
             </div>
