@@ -294,47 +294,41 @@ export default function ProfilePage() {
                 Caretaker Details
             </h4>
             <Separator />
-            {isEditing ? (
-                <>
-                    <InfoItem icon={UserIcon} label="Assign Caretaker">
-                        <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select a caretaker" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">None</SelectItem>
-                                {availableCaretakers.map(ct => (
-                                    <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+            {isEditing && !assignedCaretaker && (
+              <InfoItem icon={UserIcon} label="Assign Caretaker">
+                <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
+                  <SelectTrigger>
+                      <SelectValue placeholder="Select a new caretaker" />
+                  </SelectTrigger>
+                  <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      {availableCaretakers.map(ct => (
+                          <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </InfoItem>
+            )}
+
+            {assignedCaretaker && caretakerFormData ? (
+                 <>
+                    <InfoItem icon={UserIcon} label="Name" value={caretakerFormData.name} />
+                    <InfoItem icon={Mail} label="Email" value={caretakerFormData.email} />
+                    <InfoItem icon={Phone} label="Phone" value={currentCaretakerDetails?.phone} isEditing={isEditing}>
+                        <Input name="details.phone" value={currentCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} placeholder="Enter phone number"/>
                     </InfoItem>
-                    {assignedCaretaker && caretakerFormData ? (
-                         <>
-                            <InfoItem icon={UserIcon} label="Caretaker Name" value={caretakerFormData.name} />
-                            <InfoItem icon={Mail} label="Caretaker Email" value={caretakerFormData.email} />
-                            <InfoItem icon={Phone} label="Caretaker Phone" value={currentCaretakerDetails?.phone}>
-                                <Input name="details.phone" value={currentCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} placeholder="Enter phone number"/>
-                            </InfoItem>
-                            <InfoItem icon={UserCog} label="Relationship to Patient" value={currentCaretakerDetails?.relationship}>
-                                <Input name="details.relationship" value={currentCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} placeholder="e.g. Spouse, Son"/>
-                            </InfoItem>
-                        </>
-                    ) : (
-                         <p className="text-sm text-muted-foreground p-2">No caretaker assigned. Please assign one to edit details.</p>
+                    <InfoItem icon={UserCog} label="Relationship" value={currentCaretakerDetails?.relationship} isEditing={isEditing}>
+                        <Input name="details.relationship" value={currentCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} placeholder="e.g. Spouse, Son"/>
+                    </InfoItem>
+                    {isEditing && (
+                      <Button variant="outline" size="sm" onClick={() => handlePatientSelectChange('caretakerId')('none')}>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Remove Caretaker
+                      </Button>
                     )}
                 </>
             ) : (
-                assignedCaretaker && currentCaretakerDetails ? (
-                   <>
-                     <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
-                     <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
-                     <InfoItem icon={Phone} label="Phone" value={currentCaretakerDetails.phone} />
-                     <InfoItem icon={UserCog} label="Relationship" value={currentCaretakerDetails.relationship} />
-                   </>
-                ) : (
-                    <p className="text-sm text-muted-foreground p-2">No caretaker assigned.</p>
-                )
+                 <p className="text-sm text-muted-foreground p-2">No caretaker assigned.</p>
             )}
         </div>
       </div>
@@ -527,3 +521,4 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
 
 
     
+
