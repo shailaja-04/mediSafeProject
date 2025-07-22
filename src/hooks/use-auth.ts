@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -189,8 +190,11 @@ export function useAuth() {
         if (userIndex > -1) {
             mockUsers[userIndex] = updatedUser;
         }
-        setUser(updatedUser);
-        localStorage.setItem("user", JSON.stringify(updatedUser));
+        if (user?.id === updatedUser.id) {
+           setUser(updatedUser);
+           localStorage.setItem("user", JSON.stringify(updatedUser));
+        }
+
         localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
         
         if (updatedUser.role === 'patient') {
@@ -204,7 +208,7 @@ export function useAuth() {
     } catch (error) {
         console.error("Failed to update user", error);
     }
-  }, []);
+  }, [user]);
   
   const updatePatient = useCallback((updatedPatient: Patient) => {
     try {
@@ -251,3 +255,6 @@ export function useAuth() {
 
   return { user, loading, login, signup, logout, updateUser, updatePatient, assignCaretakerToPatient, resetPassword };
 }
+
+
+    

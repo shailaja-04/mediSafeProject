@@ -25,6 +25,7 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = React.useState(false);
   const [formData, setFormData] = React.useState<User | null>(null);
   const [patientFormData, setPatientFormData] = React.useState<Patient | null>(null);
+  const [caretakerFormData, setCaretakerFormData] = React.useState<User | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -35,6 +36,10 @@ export default function ProfilePage() {
         const patientData = patients.find(p => p.email === user.email);
         if (patientData) {
           setPatientFormData(JSON.parse(JSON.stringify(patientData)));
+           if (patientData.caretakerId) {
+            const caretakerData = users.find(u => u.id === patientData.caretakerId);
+            setCaretakerFormData(caretakerData ? JSON.parse(JSON.stringify(caretakerData)) : null);
+          }
         }
       }
     }
@@ -73,6 +78,29 @@ export default function ProfilePage() {
     });
   };
   
+  const handleCaretakerInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCaretakerFormData(prev => {
+        if (!prev) return null;
+        const newFormData = { ...prev };
+        const keys = name.split('.');
+        if (keys.length > 1 && keys[0] === 'details') {
+            let current: any = newFormData.details || {};
+            newFormData.details = current;
+            for (let i = 1; i < keys.length - 1; i++) {
+                if (!current[keys[i]]) {
+                  current[keys[i]] = {};
+                }
+                current = current[keys[i]];
+            }
+            current[keys[keys.length - 1]] = value;
+        } else {
+            (newFormData as any)[name] = value;
+        }
+        return newFormData;
+    });
+  };
+
   const handlePatientSelectChange = (name: keyof Patient) => (value: string) => {
     setPatientFormData(prev => {
         if (!prev) return null;
@@ -138,6 +166,9 @@ export default function ProfilePage() {
     if (patientFormData && user?.role === 'patient') {
         updatePatient(patientFormData);
     }
+    if (caretakerFormData) {
+        updateUser(caretakerFormData);
+    }
     toast({
         title: "Profile Updated",
         description: "Your changes have been saved successfully.",
@@ -152,6 +183,10 @@ export default function ProfilePage() {
         const patientData = patients.find(p => p.email === user.email);
         if (patientData) {
           setPatientFormData(JSON.parse(JSON.stringify(patientData)));
+           if (patientData.caretakerId) {
+            const caretakerData = users.find(u => u.id === patientData.caretakerId);
+            setCaretakerFormData(caretakerData ? JSON.parse(JSON.stringify(caretakerData)) : null);
+          }
         }
       }
     }
@@ -165,6 +200,7 @@ export default function ProfilePage() {
   const doctorDetails = formData.details as DoctorDetails;
   const caretakerDetails = formData.details as CaretakerDetails;
   const patientDetails = formData.details as PatientDetails;
+  const assignedCaretakerDetails = caretakerFormData?.details as CaretakerDetails | undefined;
 
 
   const availableCaretakers = users.filter(
@@ -231,19 +267,21 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Care Team</h3>
         {assignedDoctor && <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor.name} />}
-        <InfoItem icon={Heart} label="Assigned Caretaker" value={assignedCaretaker?.name || 'Not Assigned'} isEditing={isEditing}>
-            <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
-                <SelectTrigger>
-                    <SelectValue placeholder="Select a caretaker" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {availableCaretakers.map(ct => (
-                        <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </InfoItem>
+        {caretakerFormData ? (
+            <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                 <InfoItem icon={Heart} label="Assigned Caretaker" value={caretakerFormData.name} isEditing={isEditing}>
+                    <Input name="name" value={caretakerFormData.name || ''} onChange={handleCaretakerInputChange} />
+                </InfoItem>
+                 <InfoItem icon={Phone} label="Caretaker Phone" value={assignedCaretakerDetails?.phone} isEditing={isEditing}>
+                    <Input name="details.phone" value={assignedCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} />
+                </InfoItem>
+                 <InfoItem icon={UserCog} label="Caretaker Relationship" value={assignedCaretakerDetails?.relationship} isEditing={isEditing}>
+                    <Input name="details.relationship" value={assignedCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} />
+                </InfoItem>
+            </div>
+        ) : (
+             <InfoItem icon={Heart} label="Assigned Caretaker" value={'Not Assigned'} />
+        )}
       </div>
       {patientFormData && (
         <>
@@ -430,3 +468,6 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
         </div>
     )
 }
+
+
+    
