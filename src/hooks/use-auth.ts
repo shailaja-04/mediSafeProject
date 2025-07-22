@@ -21,28 +21,35 @@ interface SignupData {
   phone?: string;
 }
 
+// Function to load data from localStorage into the in-memory arrays
+const loadDataFromStorage = () => {
+    try {
+        const storedMockUsers = localStorage.getItem("mockUsers");
+        if (storedMockUsers) {
+            mockUsers = JSON.parse(storedMockUsers);
+        } else {
+            localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+        }
+
+        const storedMockPatients = localStorage.getItem("mockPatients");
+        if (storedMockPatients) {
+            mockPatients = JSON.parse(storedMockPatients);
+        } else {
+            localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
+        }
+    } catch (error) {
+        console.error("Failed to load data from localStorage", error);
+    }
+};
+
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    loadDataFromStorage();
     try {
       const storedUser = localStorage.getItem("user");
-      const storedMockUsers = localStorage.getItem("mockUsers");
-      const storedMockPatients = localStorage.getItem("mockPatients");
-      
-      if (storedMockUsers) {
-        mockUsers = JSON.parse(storedMockUsers);
-      } else {
-        localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
-      }
-
-      if (storedMockPatients) {
-        mockPatients = JSON.parse(storedMockPatients);
-      } else {
-        localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
-      }
-
       if (storedUser) {
         const parsedUser = JSON.parse(storedUser);
         // Re-sync user state with potentially updated mockUsers from another session
@@ -50,14 +57,15 @@ export function useAuth() {
         setUser(currentUserInDb || null);
       }
     } catch (error) {
-      console.error("Failed to access localStorage", error);
+      console.error("Failed to access localStorage for current user", error);
     } finally {
       setLoading(false);
     }
   }, []);
 
   const login = useCallback((email: string, password: string, role: UserRole): User | null => {
-    // In a real app, you'd verify the password hash
+    // Ensure we have the latest data before trying to log in
+    loadDataFromStorage(); 
     const userToLogin = mockUsers.find(
       (u) => u.email === email && u.password === password && u.role === role
     );
@@ -76,6 +84,7 @@ export function useAuth() {
 
   const signup = useCallback(
     (signupData: SignupData): { success: boolean; user?: User; error?: string } => {
+      loadDataFromStorage(); // Ensure we have the latest data
       if (mockUsers.some((u) => u.email === signupData.email)) {
         return { success: false, error: "An account with this email already exists." };
       }
@@ -158,6 +167,7 @@ export function useAuth() {
 
   const updateUser = useCallback((updatedUser: User) => {
     try {
+        loadDataFromStorage();
         const userIndex = mockUsers.findIndex(u => u.id === updatedUser.id);
         if (userIndex > -1) {
             mockUsers[userIndex] = updatedUser;
@@ -166,7 +176,6 @@ export function useAuth() {
         localStorage.setItem("user", JSON.stringify(updatedUser));
         localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
         
-        // Also update patient record if user is a patient and name/avatar changed
         if (updatedUser.role === 'patient') {
             const patientIndex = mockPatients.findIndex(p => p.email === updatedUser.email);
             if (patientIndex > -1) {
@@ -182,6 +191,7 @@ export function useAuth() {
   
   const updatePatient = useCallback((updatedPatient: Patient) => {
     try {
+        loadDataFromStorage();
         const patientIndex = mockPatients.findIndex(p => p.id === updatedPatient.id);
         if (patientIndex > -1) {
             mockPatients[patientIndex] = updatedPatient;
@@ -194,6 +204,7 @@ export function useAuth() {
 
   const assignCaretakerToPatient = useCallback((patientId: string, caretakerId: string) => {
     try {
+        loadDataFromStorage();
         const patientIndex = mockPatients.findIndex(p => p.id === patientId);
         if (patientIndex > -1) {
             mockPatients[patientIndex].caretakerId = caretakerId;
