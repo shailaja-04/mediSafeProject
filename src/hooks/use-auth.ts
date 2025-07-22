@@ -170,13 +170,18 @@ export function useAuth() {
       localStorage.removeItem("user");
       setUser(null);
       
-      // Clear all stored user and patient data for a full reset
+      // To ensure a full reset for a new user, clear mock data on logout.
+      // In a real app, you wouldn't do this, but it's useful for the prototype.
       localStorage.removeItem("mockUsers");
       localStorage.removeItem("mockPatients");
+      
+      // Re-initialize the in-memory arrays from the original source to reset the state.
+      mockUsers = [...users];
+      mockPatients = [...patients];
 
-      // Reset in-memory variables to their initial empty state
-      mockUsers = [];
-      mockPatients = [];
+      // Optionally, re-populate localStorage with the fresh default data.
+      localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+      localStorage.setItem("mockPatients", JSON.stringify(mockPatients));
 
     } catch (error) {
       console.error("Failed to access localStorage during logout", error);
@@ -255,6 +260,3 @@ export function useAuth() {
 
   return { user, loading, login, signup, logout, updateUser, updatePatient, assignCaretakerToPatient, resetPassword };
 }
-
-
-    
