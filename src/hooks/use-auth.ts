@@ -222,5 +222,22 @@ export function useAuth() {
     }
   }, []);
 
-  return { user, loading, login, signup, logout, updateUser, updatePatient, assignCaretakerToPatient };
+  const resetPassword = useCallback((email: string, newPassword: string): { success: boolean; error?: string } => {
+    loadDataFromStorage();
+    const userIndex = mockUsers.findIndex(u => u.email === email);
+    if (userIndex > -1) {
+        mockUsers[userIndex].password = newPassword;
+        try {
+            localStorage.setItem("mockUsers", JSON.stringify(mockUsers));
+            return { success: true };
+        } catch (error) {
+            console.error("Failed to update password in localStorage", error);
+            return { success: false, error: "Failed to save new password." };
+        }
+    }
+    return { success: false, error: "No user found with this email." };
+  }, []);
+
+
+  return { user, loading, login, signup, logout, updateUser, updatePatient, assignCaretakerToPatient, resetPassword };
 }
