@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { User, Patient, DoctorDetails, CaretakerDetails, Gender } from "@/lib/types";
+import type { User, Patient, DoctorDetails, CaretakerDetails, Gender, PatientDetails } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -164,6 +164,8 @@ export default function ProfilePage() {
 
   const doctorDetails = formData.details as DoctorDetails;
   const caretakerDetails = formData.details as CaretakerDetails;
+  const patientDetails = formData.details as PatientDetails;
+
 
   const availableCaretakers = users.filter(
     (u) =>
@@ -187,6 +189,9 @@ export default function ProfilePage() {
                     <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
             </Select>
+        </InfoItem>
+         <InfoItem icon={Phone} label="Phone Number" value={doctorDetails?.phone} isEditing={isEditing}>
+           <Input name="details.phone" value={doctorDetails?.phone || ''} onChange={handleInputChange} />
         </InfoItem>
         <InfoItem icon={Stethoscope} label="Education" value={doctorDetails?.education} isEditing={isEditing}>
             <Input name="details.education" value={doctorDetails?.education || ''} onChange={handleInputChange} />
@@ -217,6 +222,9 @@ export default function ProfilePage() {
                     <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
             </Select>
+        </InfoItem>
+         <InfoItem icon={Phone} label="Phone Number" value={patientDetails?.phone} isEditing={isEditing}>
+           <Input name="details.phone" value={patientDetails?.phone || ''} onChange={handleInputChange} />
         </InfoItem>
       </div>
       <Separator className="my-6" />
@@ -283,6 +291,9 @@ export default function ProfilePage() {
                 </SelectContent>
             </Select>
         </InfoItem>
+         <InfoItem icon={Phone} label="Phone Number" value={caretakerDetails?.phone} isEditing={isEditing}>
+           <Input name="details.phone" value={caretakerDetails?.phone || ''} onChange={handleInputChange} />
+        </InfoItem>
        </div>
       <Separator className="my-6" />
       <div className="space-y-4">
@@ -294,9 +305,6 @@ export default function ProfilePage() {
         )}
         <InfoItem icon={Heart} label="Relationship to Patient" value={caretakerDetails?.relationship} isEditing={isEditing}>
            <Input name="details.relationship" value={caretakerDetails?.relationship || ''} onChange={handleInputChange} />
-        </InfoItem>
-        <InfoItem icon={Phone} label="Phone Number" value={caretakerDetails?.phone} isEditing={isEditing}>
-           <Input name="details.phone" value={caretakerDetails?.phone || ''} onChange={handleInputChange} />
         </InfoItem>
       </div>
     </>
@@ -426,4 +434,5 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
     
 
     
+
 

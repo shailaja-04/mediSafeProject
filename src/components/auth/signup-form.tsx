@@ -46,13 +46,13 @@ const formSchema = z
     gender: z.enum(["Male", "Female", "Other"], {
       required_error: "Please select a gender.",
     }),
+    phone: z.string().min(5, { message: "Please enter a valid phone number."}),
     role: z.enum(["doctor", "patient", "caretaker"], {
       required_error: "You need to select a role.",
     }),
     patientId: z.string().optional(),
     age: z.coerce.number().optional(),
     relationship: z.string().optional(),
-    phone: z.string().optional(),
   })
   .refine(
     (data) => {
@@ -76,18 +76,6 @@ const formSchema = z
     {
       message: "Relationship must be at least 3 characters.",
       path: ["relationship"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.role === "caretaker") {
-        return !!data.phone && data.phone.length > 5;
-      }
-      return true;
-    },
-    {
-      message: "Please enter a valid phone number.",
-      path: ["phone"],
     }
   )
   .refine(
@@ -116,9 +104,9 @@ export function SignupForm() {
       name: "",
       email: "",
       password: "",
+      phone: "",
       age: undefined,
       relationship: "",
-      phone: ""
     },
   });
 
@@ -196,6 +184,19 @@ export function SignupForm() {
                         </FormItem>
                     )}
                     />
+                     <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                                <Input type="tel" placeholder="Enter your phone number" {...field} value={field.value ?? ""} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
                     <FormField
                     control={form.control}
                     name="gender"
@@ -280,19 +281,6 @@ export function SignupForm() {
                             <FormLabel>Relationship to Patient</FormLabel>
                             <FormControl>
                                 <Input placeholder="e.g., Spouse, Son, Daughter" {...field} value={field.value ?? ""} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                        <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Phone Number</FormLabel>
-                            <FormControl>
-                                <Input type="tel" placeholder="Enter your phone number" {...field} value={field.value ?? ""} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>

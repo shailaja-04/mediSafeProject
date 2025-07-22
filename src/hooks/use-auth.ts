@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { User, UserRole, Patient, Gender, CaretakerDetails, DoctorDetails } from "@/lib/types";
+import type { User, UserRole, Patient, Gender, CaretakerDetails, DoctorDetails, PatientDetails } from "@/lib/types";
 import { users, patients } from "@/lib/mock-data";
 
 // This is a mock in-memory store. In a real app, you'd use a database.
@@ -15,10 +15,10 @@ interface SignupData {
   password: string; // In a real app, this should be hashed
   role: UserRole;
   gender: Gender;
+  phone: string;
   age?: number;
   patientId?: string;
   relationship?: string;
-  phone?: string;
 }
 
 // Function to load data from localStorage into the in-memory arrays
@@ -104,15 +104,22 @@ export function useAuth() {
         newUser.details = {
             education: "",
             hospital: "",
-            availability: ""
+            availability: "",
+            phone: signupData.phone,
         } as DoctorDetails;
       }
 
-      if (signupData.role === "caretaker" && signupData.relationship && signupData.phone) {
+      if (signupData.role === "caretaker" && signupData.relationship) {
         newUser.details = {
           relationship: signupData.relationship,
           phone: signupData.phone
         } as CaretakerDetails;
+      }
+
+      if (signupData.role === "patient") {
+         newUser.details = {
+            phone: signupData.phone,
+        } as PatientDetails;
       }
 
 

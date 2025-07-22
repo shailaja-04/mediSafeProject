@@ -6,7 +6,11 @@ export interface DoctorDetails {
   education: string;
   hospital: string;
   availability: string;
-  gender: Gender;
+  phone: string;
+}
+
+export interface PatientDetails {
+  phone: string;
 }
 
 export interface CaretakerDetails {
@@ -22,7 +26,7 @@ export interface User {
   avatar: string;
   password?: string; // Should be a hash in a real app
   gender?: Gender;
-  details?: DoctorDetails | CaretakerDetails; // Combined details
+  details?: DoctorDetails | CaretakerDetails | PatientDetails;
 }
 
 export interface HealthVital {
