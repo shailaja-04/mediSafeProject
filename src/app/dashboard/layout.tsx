@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -53,7 +54,7 @@ export default function DashboardLayout({
         if (updatedPatients) {
           setPatients(JSON.parse(updatedPatients));
         }
-      } catch (error) => {
+      } catch (error) {
         console.error("Failed to update patient state from localStorage", error);
       }
     };
