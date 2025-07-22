@@ -299,41 +299,43 @@ export default function ProfilePage() {
             </h4>
             <Separator />
             {isEditing ? (
-                 <InfoItem icon={UserIcon} label="Assign Caretaker">
-                    <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
-                         <SelectTrigger>
-                            <SelectValue placeholder="Select a caretaker" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="none">None</SelectItem>
-                            {availableCaretakers.map(ct => (
-                                <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </InfoItem>
+                <>
+                    <InfoItem icon={UserIcon} label="Assign Caretaker">
+                        <Select onValueChange={handlePatientSelectChange('caretakerId')} defaultValue={patientFormData?.caretakerId}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a caretaker" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">None</SelectItem>
+                                {availableCaretakers.map(ct => (
+                                    <SelectItem key={ct.id} value={ct.id}>{ct.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </InfoItem>
+                    {assignedCaretaker && caretakerFormData && (
+                         <>
+                            <InfoItem icon={Phone} label="Caretaker Phone" value={currentCaretakerDetails?.phone}>
+                                <Input name="details.phone" value={currentCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} />
+                            </InfoItem>
+                            <InfoItem icon={UserCog} label="Relationship to Patient" value={currentCaretakerDetails?.relationship}>
+                                <Input name="details.relationship" value={currentCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} />
+                            </InfoItem>
+                        </>
+                    )}
+                </>
             ) : (
-                assignedCaretaker ? (
+                assignedCaretaker && assignedCaretakerDetails ? (
                    <>
                      <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
                      <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
+                     <InfoItem icon={Phone} label="Phone" value={assignedCaretakerDetails.phone} />
+                     <InfoItem icon={UserCog} label="Relationship" value={assignedCaretakerDetails.relationship} />
                    </>
                 ) : (
                     <p className="text-sm text-muted-foreground p-2">No caretaker assigned.</p>
                 )
             )}
-           
-            {assignedCaretaker && caretakerFormData && (
-                <>
-                    <InfoItem icon={Phone} label="Phone" value={currentCaretakerDetails?.phone} isEditing={isEditing}>
-                        <Input name="details.phone" value={currentCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} />
-                    </InfoItem>
-                    <InfoItem icon={UserCog} label="Relationship" value={currentCaretakerDetails?.relationship} isEditing={isEditing}>
-                        <Input name="details.relationship" value={currentCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} />
-                    </InfoItem>
-                </>
-            )}
-
         </div>
       </div>
       {patientFormData && (
@@ -522,3 +524,6 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
     )
 }
 
+
+
+    
