@@ -424,15 +424,9 @@ function InfoItem({ icon: Icon, label, value, children, isEditing }: { icon: Rea
             ) : value ? (
                 <p className="font-medium">{value}</p>
             ) : (
-                 !isEditable && children
+                 children
             )}
             </div>
         </div>
     )
 }
-
-    
-
-    
-
-
