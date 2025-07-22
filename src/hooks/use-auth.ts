@@ -165,10 +165,20 @@ export function useAuth() {
 
   const logout = useCallback(() => {
     try {
+      // Clear current user session
       localStorage.removeItem("user");
       setUser(null);
+      
+      // Clear all stored user and patient data for a full reset
+      localStorage.removeItem("mockUsers");
+      localStorage.removeItem("mockPatients");
+
+      // Reset in-memory variables to their initial empty state
+      mockUsers = [];
+      mockPatients = [];
+
     } catch (error) {
-      console.error("Failed to access localStorage", error);
+      console.error("Failed to access localStorage during logout", error);
     }
   }, []);
 
