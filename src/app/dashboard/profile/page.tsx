@@ -200,7 +200,7 @@ export default function ProfilePage() {
   const doctorDetails = formData.details as DoctorDetails;
   const caretakerDetails = formData.details as CaretakerDetails;
   const patientDetails = formData.details as PatientDetails;
-  const assignedCaretakerDetails = caretakerFormData?.details as CaretakerDetails | undefined;
+  const assignedCaretakerDetails = assignedCaretaker?.details as CaretakerDetails | undefined;
 
 
   const availableCaretakers = users.filter(
@@ -267,17 +267,17 @@ export default function ProfilePage() {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Care Team</h3>
         {assignedDoctor && <InfoItem icon={Stethoscope} label="Assigned Doctor" value={assignedDoctor.name} />}
-        {caretakerFormData ? (
-            <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
-                 <InfoItem icon={Heart} label="Assigned Caretaker" value={caretakerFormData.name} isEditing={isEditing}>
-                    <Input name="name" value={caretakerFormData.name || ''} onChange={handleCaretakerInputChange} />
-                </InfoItem>
-                 <InfoItem icon={Phone} label="Caretaker Phone" value={assignedCaretakerDetails?.phone} isEditing={isEditing}>
-                    <Input name="details.phone" value={assignedCaretakerDetails?.phone || ''} onChange={handleCaretakerInputChange} />
-                </InfoItem>
-                 <InfoItem icon={UserCog} label="Caretaker Relationship" value={assignedCaretakerDetails?.relationship} isEditing={isEditing}>
-                    <Input name="details.relationship" value={assignedCaretakerDetails?.relationship || ''} onChange={handleCaretakerInputChange} />
-                </InfoItem>
+        {assignedCaretaker ? (
+             <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                <h4 className="font-semibold text-md mb-2 flex items-center gap-2">
+                    <Heart className="h-5 w-5 text-primary" />
+                    Assigned Caretaker
+                </h4>
+                <Separator />
+                <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
+                <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
+                <InfoItem icon={Phone} label="Phone" value={assignedCaretakerDetails?.phone} />
+                <InfoItem icon={UserCog} label="Relationship" value={assignedCaretakerDetails?.relationship} />
             </div>
         ) : (
              <InfoItem icon={Heart} label="Assigned Caretaker" value={'Not Assigned'} />
