@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, HeartHandshake, Mail, Phone, UserPlus } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Mail, Phone, UserPlus, Users } from 'lucide-react';
 import { MedicationPrescriber } from "@/components/dashboard/medication-prescriber";
 import { ChatPanel } from "@/components/dashboard/chat-panel";
 import { useAuth } from "@/hooks/use-auth";
@@ -103,27 +103,20 @@ export default function DoctorPatientDetailPage() {
                   </CardTitle>
                    <Button variant="outline" size="sm" onClick={() => setIsAssignDialogOpen(true)}>
                       <UserPlus className="mr-2 h-4 w-4"/>
-                      Assign
+                      {caretaker ? 'Change' : 'Assign'}
                     </Button>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {caretaker ? (
+              <CardContent className="space-y-4">
+                {caretaker && caretakerDetails ? (
                     <>
-                        <p className="font-semibold">{caretaker.name}</p>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Mail className="h-4 w-4" />
-                            <span>{caretaker.email}</span>
-                        </div>
-                        {caretakerDetails?.phone && (
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <Phone className="h-4 w-4" />
-                                <span>{caretakerDetails.phone}</span>
-                            </div>
-                        )}
+                       <InfoItem icon={UserPlus} label="Name" value={caretaker.name} />
+                       <InfoItem icon={Mail} label="Email" value={caretaker.email} />
+                       <InfoItem icon={Phone} label="Phone" value={caretakerDetails.phone} />
+                       <InfoItem icon={Users} label="Relationship" value={caretakerDetails.relationship} />
                     </>
                 ) : (
-                    <p className="text-sm text-muted-foreground">No caretaker assigned.</p>
+                    <p className="text-sm text-muted-foreground p-4 text-center">No caretaker assigned.</p>
                 )}
               </CardContent>
             </Card>
@@ -174,9 +167,9 @@ export default function DoctorPatientDetailPage() {
        <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Assign a Caretaker</DialogTitle>
+            <DialogTitle>Assign a New Caretaker</DialogTitle>
             <DialogDescription>
-              Select an available caretaker to assign to {patient.name}.
+              Select an available caretaker to assign to {patient.name}. This will replace the current caretaker if one is assigned.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -205,4 +198,17 @@ export default function DoctorPatientDetailPage() {
       </Dialog>
     </div>
   );
+}
+
+
+function InfoItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value?: string }) {
+    return (
+        <div className="flex items-center gap-3">
+            <Icon className="h-4 w-4 text-muted-foreground" />
+            <div className="w-full">
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="font-medium text-sm">{value || 'N/A'}</p>
+            </div>
+        </div>
+    )
 }
