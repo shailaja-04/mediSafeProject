@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import type { User, CaretakerDetails, DoctorDetails } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { HeartHandshake, Mail, Phone, Stethoscope, UserCog } from "lucide-react";
+import { HeartHandshake, Mail, Phone, Stethoscope, User as UserIcon, UserCog } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 
@@ -94,7 +94,7 @@ export default function PatientDashboardPage() {
                                 Assigned Caretaker
                             </h3>
                             <div className="space-y-3">
-                                <InfoItem icon={User} label="Name" value={assignedCaretaker.name} />
+                                <InfoItem icon={UserIcon} label="Name" value={assignedCaretaker.name} />
                                 <InfoItem icon={Mail} label="Email" value={assignedCaretaker.email} />
                                 <InfoItem icon={Phone} label="Phone" value={caretakerDetails.phone} />
                                 <InfoItem icon={UserCog} label="Relationship" value={caretakerDetails.relationship} />
